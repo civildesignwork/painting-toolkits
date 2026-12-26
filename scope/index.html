@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<link rel="manifest" href="../manifest.webmanifest">
+<meta name="theme-color" content="#1d3557">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Scoping">
+<link rel="apple-touch-icon" href="../icons/apple-touch-icon.png">
+
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Painting scoping toolkit</title>
+<meta name="claude:search" content="A painting contractor's quoting and scoping tool, similar to PaintScout. Measure rooms and exterior areas, pick surfaces, coats, prep level and paint, and it works out labour hours, crew days, litres, tins to order and a priced quote in AUD with markup and GST. It produces a client-ready proposal with optional extras, plus editable production rates and paint prices, and saved jobs.">
+<link rel="icon" href="../icons/logo.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fbfaf7,#14161b);--card:light-dark(#ffffff,#1c1f26);--ink:light-dark(#1b1e24,#eceae4);--mute:light-dark(#5b616b,#a7acb5);--line:light-dark(#e2ded5,#343944);--band:light-dark(#1d3557,#0f1d31);--acc:#d9481f;--soft:light-dark(#fde8df,#3a2119)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Archivo,Inter,sans-serif;line-height:1.1;margin:0}
+.scroll{overflow-x:auto}html{scroll-padding-top:72px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+input,select,textarea{font:inherit;font-size:16px;padding:9px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);min-height:44px;width:100%}
+button{font:600 15px Inter,sans-serif;min-height:44px;padding:0 16px;border-radius:8px;border:0;background:var(--acc);color:#fff;cursor:pointer}
+button.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+label{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--mute)}
+.note{font-size:13px;color:var(--mute)}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<style>
+.top{background:var(--band);color:#fff}
+.top .in{max-width:1240px;margin:auto;padding:22px 16px 18px;display:flex;flex-wrap:wrap;gap:18px;align-items:end;justify-content:space-between}
+.top h1{font-size:clamp(28px,5vw,44px);font-weight:800}
+.brand{display:flex;gap:16px;align-items:center}
+.brand img{width:clamp(72px,12vw,104px);height:auto;flex:none;filter:drop-shadow(0 3px 8px rgba(0,0,0,.35))}
+.top p{margin:6px 0 0;color:#c9d4e6;font-size:15px}
+.chips{display:flex;gap:6px;margin-top:12px}.chips i{width:28px;height:10px;border-radius:3px}
+.stats{display:flex;flex-wrap:wrap;gap:10px}
+.stat{background:rgba(255,255,255,.08);border-radius:10px;padding:10px 14px;min-width:120px}
+.stat small{display:block;color:#c9d4e6;font-size:13px}.stat b{font:800 22px Archivo,sans-serif}
+.stat.big{background:var(--acc)}.stat.big small{color:#ffe3d8}
+</style>
+<header class="top" style="position:relative"><a href="../" style="position:absolute;top:10px;right:14px;color:#c9d4e6;font:600 13px Inter,sans-serif;text-decoration:none">← All toolkits</a>
+<div class="in">
+<div class="brand">
+<img src="../icons/logo.svg" alt="Painter on a ladder logo">
+<div>
+<h1>Painting scoping toolkit</h1>
+<p>Measure, scope and estimate a painting job, then send it to the quotation toolkit.</p>
+<div class="chips" aria-hidden="true"><i style="background:#f4f1ea"></i><i style="background:#e4572e"></i><i style="background:#f2a541"></i><i style="background:#6b8f71"></i><i style="background:#457b9d"></i></div>
+</div>
+</div>
+<div class="stats">
+<div class="stat big"><small>Quote total inc GST (AUD)</small><b id="hTotal"></b></div>
+<div class="stat"><small>Labour hours</small><b id="hHrs"></b></div>
+<div class="stat"><small>Crew days</small><b id="hDays"></b></div>
+<div class="stat"><small>Paint</small><b id="hL"></b></div>
+</div>
+</div>
+</header>
+
+<style>
+nav.tabs{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+nav.tabs .in{max-width:1240px;margin:auto;padding:0 8px;display:flex;overflow-x:auto}
+nav.tabs a{flex:none;padding:14px 14px;color:var(--mute);text-decoration:none;font-weight:600;border-bottom:3px solid transparent}
+nav.tabs a[aria-current]{color:var(--ink);border-color:var(--acc)}
+main{max-width:1240px;margin:auto;padding:22px 16px 60px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px;margin-bottom:16px}
+.card h2{font-size:22px;margin-bottom:12px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.wide{grid-column:1/-1}
+</style>
+<nav class="tabs" aria-label="Sections"><div class="in">
+<a href="#job">Job</a><a href="#areas">Areas &amp; scope</a><a href="#rates">Rates &amp; paints</a><a href="#summary">Summary</a><a href="#proposal">Scope sheet</a>
+</div></nav>
+
+<main>
+
+<section data-panel="job">
+<div class="card">
+<h2>Client and job</h2>
+<div class="grid">
+<label>Client name<input id="j-client" data-p="job.client"></label>
+<label>Client phone<input id="j-phone" data-p="job.phone" inputmode="tel"></label>
+<label>Client email<input id="j-email" data-p="job.email" inputmode="email"></label>
+<label>Site address<input id="j-site" data-p="job.site"></label>
+<label>Quote number<input id="j-quote" data-p="job.quote"></label>
+<label>Quote date<input id="j-date" type="date" data-p="job.date"></label>
+<label>Valid for (days)<input id="j-valid" type="number" min="1" data-p="job.valid"></label>
+<label>Estimator<input id="j-est" data-p="job.estimator"></label>
+</div>
+</div>
+<div class="card">
+<h2>Your business</h2>
+<div class="grid">
+<label>Business name<input id="j-co" data-p="job.company"></label>
+<label>Business phone<input id="j-cphone" data-p="job.cphone"></label>
+<label>Business email<input id="j-cemail" data-p="job.cemail"></label>
+<label>Trade line<input id="j-trade" data-p="job.trade"></label>
+<label>Licence number<input id="j-lic" data-p="job.lic"></label>
+<label>ABN<input id="j-abn" data-p="job.abn"></label>
+<label>Trade membership<input id="j-member" data-p="job.member"></label>
+<label>Guarantee statement<input id="j-guar" data-p="job.guarantee"></label>
+<label>Products statement<input id="j-prodst" data-p="job.products"></label>
+<label class="wide">Services shown on the proposal (one per line)<textarea id="j-svc" data-p="job.services" rows="5"></textarea></label>
+<label>Logo (PNG or JPG, under 400 KB)<input id="j-logo" type="file" accept="image/png,image/jpeg"></label>
+<label class="wide">Terms shown on the proposal<textarea id="j-terms" data-p="job.terms" rows="3"></textarea></label>
+</div>
+<div class="row" style="margin-top:10px"><button class="ghost" data-act="painterLogo">Use painter logo</button><button class="ghost" data-act="clearLogo">Remove logo</button><span class="note" id="logoMsg"></span></div>
+</div>
+<div class="card">
+<h2>Saved jobs</h2>
+<p class="note">Jobs are saved in this browser only. Use Export to keep a copy or move a job to another device.</p>
+<div class="row"><button data-act="saveJob">Save this job</button><button class="ghost" data-act="newJob">Start a new job</button><button class="ghost" data-act="sample">Load sample job</button></div>
+<div id="jobs" style="margin-top:12px"></div>
+<details style="margin-top:14px"><summary>Export or import a job</summary>
+<textarea id="io" rows="5" style="margin-top:10px" placeholder="Exported job data appears here. Paste a job here and press Import."></textarea>
+<div class="row" style="margin-top:8px"><button class="ghost" data-act="export">Export and copy</button><button class="ghost" data-act="import">Import</button><span class="note" id="ioMsg"></span></div>
+</details>
+</div>
+</section>
+
+<style>
+.area{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin-bottom:14px}
+.area.opt{border-style:dashed;border-color:var(--acc)}
+.ahead{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.ahead .aname{flex:1 1 220px;font:700 19px Archivo,sans-serif}
+.chk{flex-direction:row;align-items:center;gap:6px;font-size:14px;color:var(--ink)}.chk input{width:20px;min-height:20px}
+.atot{font:800 18px Archivo,sans-serif;margin-left:auto}
+.item{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr) minmax(0,.7fr) minmax(0,1fr) minmax(0,2fr) minmax(0,1.5fr) 44px;gap:8px;align-items:end;padding:10px 0;border-top:1px solid var(--line)}
+.item output{font-size:13px;line-height:1.35;padding-bottom:4px}.item output b{font-size:15px;color:var(--ink)}
+.x{padding:0;background:transparent;color:var(--mute);border:1px solid var(--line);font-size:20px}
+@media(max-width:860px){.item{grid-template-columns:repeat(3,minmax(0,1fr)) 44px}.item label:nth-child(1){grid-column:1/4}.item label:nth-child(5),.item output{grid-column:1/5}.item .x{grid-row:1;grid-column:4}}
+.arow{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.empty{color:var(--mute);padding:20px 0}
+dialog{border:1px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink);max-width:460px;width:calc(100% - 32px);padding:20px}
+dialog::backdrop{background:rgba(0,0,0,.45)}
+</style>
+<section data-panel="areas" hidden>
+<div class="row" style="justify-content:space-between;margin-bottom:12px">
+<h2 style="font-size:26px">Areas and scope</h2>
+<div class="row"><button data-act="addArea">+ Add area</button><button class="ghost" data-act="addRoom">+ Add measured room</button></div>
+</div>
+<p class="note" id="sampleNote">Sample job shown. Replace it with your own areas, or start a new job from the Job tab.</p>
+<div id="areas"></div>
+</section>
+
+<dialog id="roomDlg">
+<form method="dialog" id="roomForm">
+<h3 style="font-size:20px;margin-bottom:12px">Room measure</h3>
+<div class="grid" style="grid-template-columns:repeat(3,minmax(0,1fr))">
+<label>Length (m)<input id="r-l" type="number" step="0.01" min="0" value="4.5"></label>
+<label>Width (m)<input id="r-w" type="number" step="0.01" min="0" value="3.6"></label>
+<label>Height (m)<input id="r-h" type="number" step="0.01" min="0" value="2.4"></label>
+<label>Doors<input id="r-d" type="number" min="0" value="1"></label>
+<label>Windows<input id="r-win" type="number" min="0" value="1"></label>
+<label>Coats<input id="r-c" type="number" min="1" value="2"></label>
+</div>
+<div class="row" style="margin:12px 0"><label class="chk"><input id="r-ceil" type="checkbox" checked> Ceiling</label><label class="chk"><input id="r-sk" type="checkbox" checked> Skirting</label><label class="chk"><input id="r-dr" type="checkbox" checked> Doors</label><label class="chk"><input id="r-wf" type="checkbox"> Window frames</label></div>
+<p class="note" id="r-out"></p>
+<div class="row"><button value="ok" id="r-ok">Add to area</button><button class="ghost" value="cancel" formnovalidate>Cancel</button></div>
+</form>
+</dialog>
+
+<style>
+.rt{width:100%;border-collapse:collapse}.rt th{text-align:left;font-size:13px;color:var(--mute);font-weight:500;padding:6px}.rt td{padding:4px 6px;border-top:1px solid var(--line)}
+.rt td:last-child{width:52px}
+</style>
+<section data-panel="rates" hidden>
+<div class="card">
+<h2>Pricing rates</h2>
+<div class="grid">
+<label>Labour charge-out (AUD per hour)<input id="ra-lab" type="number" step="0.5" data-p="rates.labour"></label>
+<label>Crew size (painters)<input id="ra-crew" type="number" min="1" data-p="rates.crew"></label>
+<label>Hours per day<input id="ra-day" type="number" min="1" data-p="rates.day"></label>
+<label>Markup on cost (%)<input id="ra-mk" type="number" step="0.5" data-p="rates.markup"></label>
+<label>GST (%)<input id="ra-vat" type="number" step="0.5" data-p="rates.vat"></label>
+<label>Sundries (% of paint cost)<input id="ra-sund" type="number" step="0.5" data-p="rates.sund"></label>
+<label>Paint waste allowance (%)<input id="ra-waste" type="number" step="1" data-p="rates.waste"></label>
+<label>Mobilisation and set-up (AUD)<input id="ra-mob" type="number" step="10" data-p="rates.mob"></label>
+</div>
+<p class="note" style="margin-top:10px">All prices are in Australian dollars (AUD). GST is set at 10%. Labour, paint prices and production rates are starting figures; set your own.</p>
+</div>
+<div class="card">
+<h2>Paint products</h2>
+<div class="scroll" id="prodT"></div>
+<div class="row" style="margin-top:10px"><button class="ghost" data-act="addProd">+ Add paint</button></div>
+</div>
+<div class="card">
+<h2>Surfaces and production rates</h2>
+<p class="note">Rate is how many units one painter finishes per hour, for one coat. Paint m² per unit turns lineal metres or each into paintable area.</p>
+<div class="scroll" id="surfT"></div>
+<div class="row" style="margin-top:10px"><button class="ghost" data-act="addSurf">+ Add surface</button><button class="ghost" data-act="resetRates">Reset rates and paints to defaults</button></div>
+</div>
+</section>
+
+<style>
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:16px}
+@media(max-width:800px){.hero{grid-template-columns:minmax(0,1fr)}}
+.kfig{font:800 clamp(36px,6vw,52px) Archivo,sans-serif;color:var(--acc);line-height:1}
+.kgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:14px}
+.kgrid div{border-top:1px solid var(--line);padding-top:8px}.kgrid small{display:block;color:var(--mute);font-size:13px}.kgrid b{font:700 20px Archivo,sans-serif}
+.bar{display:flex;height:34px;border-radius:8px;overflow:hidden;margin:8px 0 12px}
+.bar i{display:block;height:100%}
+.leg{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:6px 14px;font-size:14px}
+.leg span{display:flex;gap:8px;align-items:center}.leg em{width:12px;height:12px;border-radius:3px;flex:none}
+.leg b{margin-left:auto}
+.st{width:100%;border-collapse:collapse}.st th,.st td{text-align:left;border-top:1px solid var(--line)}.st th{font-size:13px;color:var(--mute);font-weight:500;border:0}.st tr{border-top:1px solid var(--line)}
+@media(min-width:601px){.st th,.st td{padding:8px 6px}.st .n{text-align:right}}.st tfoot td{font-weight:700}
+</style>
+<section data-panel="summary" hidden><div id="sum"></div></section>
+
+<style>
+.paper{background:#fff;color:#1b1e24;max-width:820px;margin:0 auto;padding:clamp(20px,5vw,48px);border-radius:6px;box-shadow:0 2px 18px rgba(0,0,0,.12);font-size:15px}
+.paper h2{font-size:30px;color:#1d3557}
+.ph{display:flex;flex-wrap:wrap;justify-content:space-between;gap:16px;border-bottom:3px solid #d9481f;padding-bottom:14px;margin-bottom:16px}
+.ph img{height:96px;width:auto;max-width:200px;display:block;flex:none}
+@media(max-width:480px){.ph img{height:72px}}
+.pmeta{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(200px,100%),1fr));gap:12px;margin-bottom:18px}
+.pmeta small{display:block;color:#5b616b;font-size:12px}
+.parea{border-top:1px solid #e2ded5;padding:12px 0;display:flex;gap:12px;justify-content:space-between}
+.parea ul{margin:6px 0 0;padding-left:18px;color:#3a3f48;font-size:14px}
+.parea b{white-space:nowrap}
+.ptot{margin-left:auto;max-width:340px;margin-top:10px}.ptot div{display:flex;justify-content:space-between;padding:5px 0}.ptot .g{border-top:2px solid #1d3557;font:800 20px Archivo,sans-serif;margin-top:4px;padding-top:8px}
+.sign{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(200px,100%),1fr));gap:24px;margin-top:30px}.sign div{border-top:1px solid #1b1e24;padding-top:6px;font-size:13px;color:#5b616b}
+.pfoot{margin-top:26px;font-size:12px;color:#7a808a;text-align:center}
+@media print{body>header,nav,main>section:not([data-panel=proposal]),.noprint,footer{display:none!important}main{padding:0}.paper{box-shadow:none;max-width:none;padding:0}section[data-panel=proposal]{display:block!important}}
+</style>
+<section data-panel="proposal" hidden>
+<div class="row noprint" style="margin-bottom:14px"><button data-act="print">Print or save as PDF</button><button class="ghost" data-act="copyProp">Copy scope text</button><button data-act="toQuote" style="background:#2b7fc4">Send to quotation</button><a href="../quote/#quote" style="align-self:center;font-weight:600;color:#2b7fc4">Open quotation toolkit →</a><span class="note" id="propMsg"></span></div>
+<div class="card noprint" id="toQBox" hidden><h2>Scope code for the quotation toolkit</h2><p class="note">Copied. Open the quotation toolkit and press "Bring in the scope" (it picks this job up automatically on this device), or paste it into "Bring in a job from the scoping toolkit" on the Quotation tab. If copy was blocked, select the text below and copy it.</p><textarea id="toQ" rows="4" readonly></textarea></div>
+<div class="paper" id="paper"></div>
+</section>
+
+</main>
+<footer style="text-align:center;padding:20px 16px 40px" class="note">© 2026 Vuvale-Creation Enterprise &amp; Consultancy · Painting scoping toolkit</footer>
+
+<script>
+{
+const $=i=>document.getElementById(i);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid=()=>Math.random().toString(36).slice(2,9);
+const money=n=>'$'+(+n||0).toLocaleString('en-AU',{minimumFractionDigits:2,maximumFractionDigits:2});
+const num=(n,d=1)=>(+n||0).toLocaleString('en-AU',{maximumFractionDigits:d});
+const PREP=[['None',1],['Light',1.15],['Medium',1.35],['Heavy',1.7]];
+const COLS=['#1d3557','#e4572e','#f2a541','#457b9d','#6b8f71','#9aa0a6'];
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+
+const defProducts=()=>[
+ {id:'p1',name:'Interior low sheen acrylic',price:22,cov:14},
+ {id:'p2',name:'Ceiling flat white',price:18,cov:15},
+ {id:'p3',name:'Exterior low sheen acrylic',price:26,cov:13},
+ {id:'p4',name:'Semi-gloss enamel (trim and doors)',price:30,cov:14},
+ {id:'p5',name:'Primer / sealer undercoat',price:20,cov:12},
+ {id:'p6',name:'Roof paint',price:28,cov:12}];
+const defSurfaces=()=>[
+ {id:'s1',name:'Interior walls',unit:'m²',per:1,rate:16,prod:'p1'},
+ {id:'s2',name:'Ceilings',unit:'m²',per:1,rate:12,prod:'p2'},
+ {id:'s3',name:'Skirting and trim',unit:'lm',per:0.12,rate:12,prod:'p4'},
+ {id:'s4',name:'Doors (both sides)',unit:'each',per:3.8,rate:0.8,prod:'p4'},
+ {id:'s5',name:'Window frames',unit:'each',per:1,rate:1.5,prod:'p4'},
+ {id:'s6',name:'Exterior walls',unit:'m²',per:1,rate:12,prod:'p3'},
+ {id:'s7',name:'Fascia and barge',unit:'lm',per:0.3,rate:8,prod:'p3'},
+ {id:'s8',name:'Roof (corrugated iron)',unit:'m²',per:1.1,rate:18,prod:'p6'},
+ {id:'s9',name:'Fence or deck',unit:'m²',per:1,rate:10,prod:'p3'},
+ {id:'s10',name:'Primer coat (new or bare surfaces)',unit:'m²',per:1,rate:18,prod:'p5'}];
+const defRates=()=>({labour:20,crew:2,day:8,markup:20,vat:10,sund:10,waste:10,mob:150});
+const it=(surf,qty,coats=2,prep=1)=>({id:uid(),surf,qty,coats,prep,prod:''});
+const BIZK=['company','trade','cphone','cemail','lic','abn','member','services','guarantee','products'];
+const BIZ=()=>({company:'Peter Lawless',trade:'Painting & Decorating',cphone:'0448 211 132',cemail:'peterlawlesspainting@gmail.com',lic:'64491C',abn:'27 322 802 458',member:'Master Painters Australia',services:'Interior / exterior painting\nFeature walls – suede effect\nRestoration work – heritage painting\nInsurance work\nSpecialising in Merbau timber',guarantee:'All work guaranteed',products:'All products are G.P.C. Approved'});
+function blank(){return{sample:false,job:{...BIZ(),client:'',phone:'',email:'',site:'',quote:'Q-'+String(Date.now()).slice(-4),date:today(),estimator:'',valid:30,terms:'Invoicing will be issued after the job is completed, with payment due within 7 days of the invoice date. Price includes surface preparation as listed, all paint and sundries, and clean-up. Excludes repairs to rotten timber or cracked render unless listed.',logo:'../icons/logo.svg',logoSet:1},rates:defRates(),products:defProducts(),surfaces:defSurfaces(),areas:[]}}
+function sample(){const s=blank();Object.assign(s.job,{client:'Sample client',site:'12 Sample Street, Suva',quote:'Q-0001'});s.sample=true;s.areas=[
+ {id:uid(),name:'Living room',opt:false,notes:'Fill nail holes, sand and spot prime repairs.',items:[it('s1',52.6,2,2),it('s2',24,2,1),it('s3',19.6,2,1),it('s4',2,2,1)]},
+ {id:uid(),name:'Bedroom 1',opt:false,notes:'',items:[it('s1',38.4,2,1),it('s2',12,2,1),it('s3',13.2,2,1),it('s4',1,2,1),it('s5',1,2,1)]},
+ {id:uid(),name:'Exterior walls and fascia',opt:false,notes:'Water blast, scrape loose paint, spot prime bare areas.',items:[it('s6',140,2,2),it('s7',48,2,2)]},
+ {id:uid(),name:'Roof repaint',opt:true,notes:'Optional extra. Treat rust spots before coating.',items:[it('s8',120,2,3)]}];return s}
+
+let S;
+const lsGet=(k,f)=>{try{const v=localStorage.getItem(k);return v?JSON.parse(v):f}catch{return f}};
+const lsSet=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));return true}catch{return false}};
+
+function calcItem(i){
+ const s=S.surfaces.find(x=>x.id===i.surf)||S.surfaces[0]||{per:0,rate:0,unit:'',name:'?'};
+ const p=S.products.find(x=>x.id===(i.prod||s.prod))||S.products[0];
+ const q=+i.qty||0,c=+i.coats||0,pf=(PREP[i.prep]||PREP[0])[1];
+ const area=q*(+s.per||0)*c;
+ const L=p&&+p.cov?area/(+p.cov)*(1+(+S.rates.waste||0)/100):0;
+ const hrs=+s.rate?q*c/(+s.rate)*pf:0;
+ return{s,p,q,c,L,hrs,area,mat:L*(+p?.price||0),lab:hrs*(+S.rates.labour||0)};
+}
+function calcArea(a){const r={hrs:0,L:0,mat:0,lab:0};a.items.forEach(i=>{const c=calcItem(i);r.hrs+=c.hrs;r.L+=c.L;r.mat+=c.mat;r.lab+=c.lab});r.sund=r.mat*(+S.rates.sund||0)/100;r.cost=r.mat+r.lab+r.sund;r.price=r.cost*(1+(+S.rates.markup||0)/100);return r}
+function totals(){
+ const R=S.rates,z=()=>({hrs:0,L:0,mat:0,lab:0,sund:0,cost:0,price:0}),base=z(),opt=z();
+ S.areas.forEach(a=>{const r=calcArea(a),t=a.opt?opt:base;for(const k in t)t[k]+=r[k]});
+ const mob=(+R.mob||0)*(1+(+R.markup||0)/100),sub=base.price+(S.areas.some(a=>!a.opt)?mob:0),vat=sub*(+R.vat||0)/100;
+ return{base,opt,mob,sub,vat,total:sub+vat,days:base.hrs/((+R.crew||1)*(+R.day||8))};
+}
+const tins=l=>{if(l<=0)return '—';let t10=Math.floor(l/10),r=l-t10*10,t4=Math.floor(r/4);r-=t4*4;let t1=Math.ceil(r-1e-9);if(t1>=3){t4++;t1=0}return[t10&&t10+' × 10 L',t4&&t4+' × 4 L',t1&&t1+' × 1 L'].filter(Boolean).join(' + ')||'1 × 1 L'};
+
+/* ---------- rendering ---------- */
+function renderJob(){
+ document.querySelectorAll('[data-panel=job] [data-p]').forEach(e=>{e.value=get(e.dataset.p)??''});
+ $('logoMsg').textContent=S.job.logo==='../icons/logo.svg'?'Using the painter logo.':S.job.logo?'Your logo added.':'No logo yet.';
+ const J=lsGet('pqt-jobs',{}),keys=Object.keys(J);
+ $('jobs').innerHTML=keys.length?`<table class="st stack"><thead><tr><th>Quote</th><th>Client</th><th>Saved</th><th></th></tr></thead><tbody>${keys.map(k=>`<tr><td>${esc(k)}</td><td>${esc(J[k].S.job.client||'—')}</td><td>${esc(J[k].at||'')}</td><td><div class="row"><button class="ghost" data-act="loadJob" data-k="${esc(k)}">Open</button><button class="ghost" data-act="delJob" data-k="${esc(k)}">Delete</button></div></td></tr>`).join('')}</tbody></table>`:'<p class="note">No saved jobs yet.</p>';
+}
+function itemRow(ai,ii,i){
+ const s=S.surfaces.find(x=>x.id===i.surf),P=`areas.${ai}.items.${ii}`;
+ return `<div class="item">
+<label>Surface<select id="f-${i.id}-s" data-p="${P}.surf">${S.surfaces.map(x=>`<option value="${x.id}"${x.id===i.surf?' selected':''}>${esc(x.name)}</option>`).join('')}</select></label>
+<label>Qty (${esc(s?.unit||'')})<input id="f-${i.id}-q" type="number" inputmode="decimal" min="0" step="0.1" data-p="${P}.qty" value="${esc(i.qty)}"></label>
+<label>Coats<input id="f-${i.id}-c" type="number" min="0" step="1" data-p="${P}.coats" value="${esc(i.coats)}"></label>
+<label>Prep<select id="f-${i.id}-p" data-p="${P}.prep">${PREP.map((p,k)=>`<option value="${k}"${k==i.prep?' selected':''}>${p[0]}</option>`).join('')}</select></label>
+<label>Paint<select id="f-${i.id}-r" data-p="${P}.prod"><option value="">Default for this surface</option>${S.products.map(x=>`<option value="${x.id}"${x.id===i.prod?' selected':''}>${esc(x.name)}</option>`).join('')}</select></label>
+<output id="o-${i.id}"></output>
+<button class="x" data-act="delItem" data-a="${ai}" data-i="${ii}" aria-label="Remove this surface">×</button></div>`;
+}
+function renderAreas(){
+ $('sampleNote').hidden=!S.sample;
+ $('areas').innerHTML=S.areas.map((a,ai)=>`<section class="area${a.opt?' opt':''}">
+<div class="ahead"><input class="aname" id="f-${a.id}-n" data-p="areas.${ai}.name" value="${esc(a.name)}" aria-label="Area name">
+<label class="chk"><input type="checkbox" id="f-${a.id}-o" data-p="areas.${ai}.opt"${a.opt?' checked':''}> Optional extra</label>
+<b class="atot" id="a-${a.id}"></b></div>
+<div>${a.items.map((i,ii)=>itemRow(ai,ii,i)).join('')}</div>
+<div class="arow"><button data-act="addItem" data-a="${ai}">+ Add surface</button><button class="ghost" data-act="room" data-a="${ai}">Room measure</button><button class="ghost" data-act="dupArea" data-a="${ai}">Duplicate area</button><button class="ghost" data-act="delArea" data-a="${ai}">Delete area</button></div>
+<textarea id="f-${a.id}-t" data-p="areas.${ai}.notes" rows="2" placeholder="Prep and scope notes for the proposal">${esc(a.notes)}</textarea>
+</section>`).join('')||'<p class="empty">No areas yet. Add a room or an exterior area to start scoping.</p>';
+ updateCalcs();
+}
+function renderRates(){
+ document.querySelectorAll('[data-panel=rates] .grid [data-p]').forEach(e=>{e.value=get(e.dataset.p)??''});
+ $('prodT').innerHTML=`<table class="rt"><thead><tr><th>Paint</th><th>AUD per litre</th><th>Coverage m² per litre</th><th></th></tr></thead><tbody>${S.products.map((p,k)=>`<tr><td style="min-width:200px"><input id="pr-${p.id}-n" data-p="products.${k}.name" value="${esc(p.name)}" aria-label="Paint name"></td><td style="min-width:100px"><input id="pr-${p.id}-p" type="number" step="0.5" data-p="products.${k}.price" value="${esc(p.price)}" aria-label="Price per litre"></td><td style="min-width:100px"><input id="pr-${p.id}-c" type="number" step="0.5" data-p="products.${k}.cov" value="${esc(p.cov)}" aria-label="Coverage"></td><td><button class="x" data-act="delProd" data-k="${k}" aria-label="Delete paint">×</button></td></tr>`).join('')}</tbody></table>`;
+ $('surfT').innerHTML=`<table class="rt"><thead><tr><th>Surface</th><th>Unit</th><th>Paint m² per unit</th><th>Units per hour</th><th>Default paint</th><th></th></tr></thead><tbody>${S.surfaces.map((s,k)=>`<tr><td style="min-width:190px"><input id="su-${s.id}-n" data-p="surfaces.${k}.name" value="${esc(s.name)}" aria-label="Surface name"></td><td style="min-width:84px"><select id="su-${s.id}-u" data-p="surfaces.${k}.unit" aria-label="Unit">${['m²','lm','each'].map(u=>`<option${u===s.unit?' selected':''}>${u}</option>`).join('')}</select></td><td style="min-width:90px"><input id="su-${s.id}-a" type="number" step="0.01" data-p="surfaces.${k}.per" value="${esc(s.per)}" aria-label="Paint area per unit"></td><td style="min-width:90px"><input id="su-${s.id}-r" type="number" step="0.1" data-p="surfaces.${k}.rate" value="${esc(s.rate)}" aria-label="Units per hour"></td><td style="min-width:180px"><select id="su-${s.id}-p" data-p="surfaces.${k}.prod" aria-label="Default paint">${S.products.map(p=>`<option value="${p.id}"${p.id===s.prod?' selected':''}>${esc(p.name)}</option>`).join('')}</select></td><td><button class="x" data-act="delSurf" data-k="${k}" aria-label="Delete surface">×</button></td></tr>`).join('')}</tbody></table>`;
+}
+function paintList(onlyBase=true){const pl={};S.areas.filter(a=>!onlyBase||!a.opt).forEach(a=>a.items.forEach(i=>{const c=calcItem(i);if(c.p&&c.L>0)pl[c.p.id]=(pl[c.p.id]||0)+c.L}));return Object.entries(pl).map(([id,L])=>({p:S.products.find(x=>x.id===id),L}))}
+function renderSummary(){
+ const T=totals(),R=S.rates,mobC=T.sub>T.base.price?(+R.mob||0):0;
+ const parts=[['Labour',T.base.lab],['Paint',T.base.mat],['Sundries',T.base.sund],['Mobilisation',mobC],['Margin',T.sub-T.base.cost-mobC],['GST',T.vat]];
+ const sum=parts.reduce((a,p)=>a+p[1],0)||1,pl=paintList();
+ $('sum').innerHTML=`<div class="hero">
+<div class="card"><h2>Quote total</h2><div class="kfig">${money(T.total)}</div><p class="note">AUD, including GST at ${num(R.vat,2)}%. Optional extras not included.</p>
+<div class="kgrid"><div><small>Labour hours</small><b>${num(T.base.hrs)}</b></div><div><small>Crew days (${num(R.crew,0)} painters)</small><b>${num(T.days)}</b></div><div><small>Paint to order</small><b>${num(T.base.L)} L</b></div><div><small>Price ex GST</small><b>${money(T.sub)}</b></div></div></div>
+<div class="card"><h2>Where the money goes</h2><div class="bar">${parts.map((p,k)=>`<i style="width:${p[1]/sum*100}%;background:${COLS[k]}" title="${p[0]}"></i>`).join('')}</div>
+<div class="leg">${parts.map((p,k)=>`<span><em style="background:${COLS[k]}"></em>${p[0]}<b>${money(p[1])}</b></span>`).join('')}</div>
+<p class="note" style="margin-top:12px">Margin is ${num(R.markup,2)}% markup on labour, paint, sundries and mobilisation.</p></div></div>
+<div class="card"><h2>By area</h2><div class="scroll"><table class="st stack"><thead><tr><th>Area</th><th class="n">Hours</th><th class="n">Paint (L)</th><th class="n">Labour</th><th class="n">Materials</th><th class="n">Price ex GST</th></tr></thead><tbody>${S.areas.map(a=>{const r=calcArea(a);return `<tr><td>${esc(a.name)}${a.opt?' <span class="note">(optional)</span>':''}</td><td class="n">${num(r.hrs)}</td><td class="n">${num(r.L)}</td><td class="n">${money(r.lab)}</td><td class="n">${money(r.mat+r.sund)}</td><td class="n">${money(r.price)}</td></tr>`}).join('')}</tbody></table></div></div>
+<div class="card"><h2>Paint order</h2>${pl.length?`<table class="st stack"><thead><tr><th>Paint</th><th class="n">Litres</th><th>Suggested tins</th><th class="n">Cost</th></tr></thead><tbody>${pl.map(x=>`<tr><td>${esc(x.p.name)}</td><td class="n">${num(x.L)}</td><td>${tins(x.L)}</td><td class="n">${money(x.L*x.p.price)}</td></tr>`).join('')}</tbody></table><p class="note">Includes ${num(R.waste,0)}% waste. Optional extras are not in this list.</p>`:'<p class="note">Add surfaces to see the paint order.</p>'}</div>
+${T.opt.price?`<div class="card"><h2>Optional extras</h2><p>${money(T.opt.price)} ex GST, ${money(T.opt.price*(1+R.vat/100))} inc GST, about ${num(T.opt.hrs)} extra labour hours.</p></div>`:''}`;
+}
+function validTo(){const [y,m,d]=(S.job.date||today()).split('-').map(Number);const t=new Date(y,m-1,d+(+S.job.valid||30));return t.toLocaleDateString('en-AU',{day:'numeric',month:'long',year:'numeric'})}
+function fmtDate(s){if(!s)return '';const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d).toLocaleDateString('en-AU',{day:'numeric',month:'long',year:'numeric'})}
+function scopeLines(a){return a.items.filter(i=>+i.qty>0).map(i=>{const c=calcItem(i);return `${c.s.name}: ${num(c.q,2)} ${c.s.unit}, ${c.c} coat${c.c==1?'':'s'} ${c.p?.name||''}${+i.prep?', '+PREP[i.prep][0].toLowerCase()+' prep':''}`})}
+function renderProposal(){
+ const T=totals(),J=S.job,R=S.rates,base=S.areas.filter(a=>!a.opt),opt=S.areas.filter(a=>a.opt);
+ const block=a=>`<div class="parea"><div><b style="font-size:16px">${esc(a.name)}</b><ul>${scopeLines(a).map(l=>`<li>${esc(l)}</li>`).join('')}${a.notes?`<li>${esc(a.notes)}</li>`:''}</ul></div><b>${money(calcArea(a).price)}</b></div>`;
+ const reg=[J.lic&&'Lic No. '+J.lic,J.abn&&'ABN '+J.abn].filter(Boolean).map(esc).join(' · ');
+ const svc=(J.services||'').split('\n').map(s=>s.trim()).filter(Boolean);
+ $('paper').innerHTML=`<div class="ph"><div style="display:flex;gap:16px;align-items:center">${J.logo?`<img src="${esc(J.logo)}" alt="Business logo">`:''}<div><b style="font:800 22px Archivo,sans-serif;color:#1d3557">${esc(J.company)}</b>${J.trade?`<div style="font-weight:600">${esc(J.trade)}</div>`:''}<div style="font-size:13px;color:#5b616b;margin-top:4px">${[J.cphone&&'Mob: '+J.cphone,J.cemail].filter(Boolean).map(esc).join(' · ')}</div>${reg?`<div style="font-size:13px;color:#5b616b">${reg}</div>`:''}${J.member?`<div style="font-size:12px;color:#5b616b">Member, ${esc(J.member)}</div>`:''}</div></div>
+<div style="text-align:right"><h2>Scope of works &amp; estimate</h2><div style="font-size:14px">${esc(J.quote)}</div></div></div>
+<div class="pmeta"><div><small>Prepared for</small>${esc(J.client||'—')}<br>${[J.phone,J.email].filter(Boolean).map(esc).join(' · ')}</div><div><small>Site</small>${esc(J.site||'—')}</div><div><small>Date</small>${fmtDate(J.date)}<br><small style="margin-top:4px">Valid until</small>${validTo()}</div></div>
+<h3 style="font-size:18px;color:#1d3557">Scope of work</h3>
+${base.map(block).join('')||'<p>No areas scoped yet.</p>'}
+${T.sub>T.base.price?`<div class="parea"><div><b>Mobilisation, set-up and clean-up</b></div><b>${money(T.mob)}</b></div>`:''}
+<div class="ptot"><div><span>Subtotal ex GST</span><span>${money(T.sub)}</span></div><div><span>GST ${num(R.vat,2)}%</span><span>${money(T.vat)}</span></div><div class="g"><span>Total inc GST (AUD)</span><span>${money(T.total)}</span></div></div>
+${opt.length?`<h3 style="font-size:18px;color:#1d3557;margin-top:22px">Optional extras</h3><p style="font-size:13px;color:#5b616b;margin:4px 0">Not included in the total above. Prices in AUD, ex GST.</p>${opt.map(block).join('')}`:''}
+${svc.length||J.guarantee||J.products?`<h3 style="font-size:18px;color:#1d3557;margin-top:22px">Our services and guarantee</h3>${svc.length?`<ul style="margin:6px 0;padding-left:18px;columns:2 200px;font-size:14px;color:#3a3f48">${svc.map(s=>`<li>${esc(s)}</li>`).join('')}</ul>`:''}${[J.guarantee,J.products].filter(Boolean).map(t=>`<p style="margin:4px 0;font-weight:600">${esc(t)}</p>`).join('')}`:''}
+<h3 style="font-size:18px;color:#1d3557;margin-top:22px">Estimated duration</h3><p style="margin:4px 0">About ${Math.max(1,Math.ceil(T.days))} working day${Math.ceil(T.days)>1?'s':''} with a crew of ${num(R.crew,0)}, weather permitting.</p>
+<h3 style="font-size:18px;color:#1d3557;margin-top:18px">Terms</h3><p style="margin:4px 0;white-space:pre-line">${esc(J.terms)}</p>
+<div class="sign"><div>Accepted by (client) and date</div><div>For ${esc(J.company)}${J.estimator?' · '+esc(J.estimator):''}</div></div>
+<div class="pfoot">${[J.company+(J.trade?' '+J.trade:''),J.lic&&'Lic No. '+J.lic,J.abn&&'ABN '+J.abn,'Quotation '+J.quote].filter(Boolean).map(esc).join(' · ')}</div>`;
+}
+function proposalText(){
+ const T=totals(),J=S.job,R=S.rates,L=[];
+ L.push(`${J.company}${J.trade?' '+J.trade:''} - Painting quotation ${J.quote}`,[J.cphone&&'Mob: '+J.cphone,J.cemail,J.lic&&'Lic No. '+J.lic,J.abn&&'ABN '+J.abn].filter(Boolean).join(' | '),`Client: ${J.client}`,`Site: ${J.site}`,`Date: ${fmtDate(J.date)} (valid until ${validTo()})`,'','SCOPE OF WORK');
+ S.areas.filter(a=>!a.opt).forEach(a=>{L.push(`${a.name} - ${money(calcArea(a).price)}`);scopeLines(a).forEach(s=>L.push('  - '+s));if(a.notes)L.push('  - '+a.notes)});
+ if(T.sub>T.base.price)L.push(`Mobilisation, set-up and clean-up - ${money(T.mob)}`);
+ L.push('',`Subtotal ex GST: ${money(T.sub)}`,`GST ${R.vat}%: ${money(T.vat)}`,`TOTAL inc GST (AUD): ${money(T.total)}`);
+ const opt=S.areas.filter(a=>a.opt);if(opt.length){L.push('','OPTIONAL EXTRAS (AUD ex GST, not included)');opt.forEach(a=>L.push(`${a.name} - ${money(calcArea(a).price)}`))}
+ const sv=(J.services||'').split('\n').map(s=>s.trim()).filter(Boolean);if(sv.length){L.push('','OUR SERVICES');sv.forEach(s=>L.push('  - '+s))}[J.guarantee,J.products].filter(Boolean).forEach(t=>L.push(t));
+ L.push('','Terms: '+J.terms);return L.join('\n');
+}
+function updateCalcs(){
+ S.areas.forEach(a=>{a.items.forEach(i=>{const o=$('o-'+i.id);if(o){const c=calcItem(i);o.innerHTML=`<b>${money(c.lab+c.mat)}</b><br>${num(c.hrs)} h · ${num(c.L)} L`}});const e=$('a-'+a.id);if(e)e.textContent=money(calcArea(a).price)+(a.opt?' option':'')});
+ const T=totals();$('hTotal').textContent=money(T.total);$('hHrs').textContent=num(T.base.hrs);$('hDays').textContent=num(T.days);$('hL').textContent=num(T.base.L)+' L';
+ if(view==='summary')renderSummary();if(view==='proposal')renderProposal();
+ lsSet('pqt-current',S);window.claude?.hot?.snapshot?.(()=>({S}));
+}
+
+/* ---------- state paths ---------- */
+function get(p){return p.split('.').reduce((o,k)=>o?.[k],S)}
+function set(p,v){const ks=p.split('.'),last=ks.pop(),o=ks.reduce((o,k)=>o[k],S);o[last]=v}
+document.addEventListener('input',e=>{
+ const el=e.target,p=el.dataset?.p;if(!p)return;
+ let v=el.type==='checkbox'?el.checked:el.value;
+ if(el.type==='number'||/\.prep$/.test(p))v=v===''?'':+v;
+ set(p,v);
+ if(/\.(surf|opt)$/.test(p))renderAreas();
+ else if(p.startsWith('surfaces')||p.startsWith('products')){updateCalcs()}
+ else updateCalcs();
+});
+
+/* ---------- actions ---------- */
+let roomArea=0,armed='';
+const msg=(id,t)=>{$(id).textContent=t;setTimeout(()=>{if($(id).textContent===t)$(id).textContent=''},4000)};
+function load(st){S=st;S.areas??=[];renderAll()}
+function renderAll(){renderJob();renderAreas();renderRates();updateCalcs()}
+function roomCalc(){const l=+$('r-l').value||0,w=+$('r-w').value||0,h=+$('r-h').value||0,d=+$('r-d').value||0,n=+$('r-win').value||0;return{walls:Math.max(0,2*(l+w)*h-d*1.9-n*1.5),ceil:l*w,sk:Math.max(0,2*(l+w)-d*0.82),d,n}}
+function roomOut(){const r=roomCalc();$('r-out').textContent=`Walls ${num(r.walls,2)} m² (less openings) · Ceiling ${num(r.ceil,2)} m² · Skirting ${num(r.sk,2)} lm`}
+['r-l','r-w','r-h','r-d','r-win'].forEach(i=>$(i).addEventListener('input',roomOut));
+$('roomForm').addEventListener('submit',e=>{
+ if(e.submitter?.value!=='ok')return;
+ const r=roomCalc(),c=+$('r-c').value||2,a=S.areas[roomArea];if(!a)return;
+ const add=(s,q)=>{if(q>0&&S.surfaces.some(x=>x.id===s))a.items.push(it(s,Math.round(q*100)/100,c,1))};
+ add('s1',r.walls);if($('r-ceil').checked)add('s2',r.ceil);if($('r-sk').checked)add('s3',r.sk);if($('r-dr').checked)add('s4',r.d);if($('r-wf').checked)add('s5',r.n);
+ setTimeout(renderAreas);
+});
+function openRoom(ai){roomArea=ai;roomOut();try{$('roomDlg').showModal()}catch{$('roomDlg').setAttribute('open','')}}
+document.addEventListener('click',e=>{
+ const b=e.target.closest('[data-act]');if(!b)return;const A=b.dataset.act,ai=+b.dataset.a,k=b.dataset.k;
+ const fresh=()=>({id:uid(),name:'New area',opt:false,notes:'',items:[]});
+ switch(A){
+ case 'addArea':S.areas.push(fresh());S.areas.at(-1).items.push(it(S.surfaces[0]?.id,0));renderAreas();break;
+ case 'addRoom':S.areas.push({...fresh(),name:'Room '+(S.areas.length+1)});renderAreas();openRoom(S.areas.length-1);break;
+ case 'room':openRoom(ai);break;
+ case 'addItem':S.areas[ai].items.push(it(S.surfaces[0]?.id,0));renderAreas();break;
+ case 'delItem':S.areas[ai].items.splice(+b.dataset.i,1);renderAreas();break;
+ case 'dupArea':{const c=JSON.parse(JSON.stringify(S.areas[ai]));c.id=uid();c.name+=' (copy)';c.items.forEach(i=>i.id=uid());S.areas.splice(ai+1,0,c);renderAreas();break}
+ case 'delArea':if(armed!=='a'+ai){armed='a'+ai;b.textContent='Tap again to delete';setTimeout(()=>{armed='';if(b.isConnected)b.textContent='Delete area'},3000);break}armed='';S.areas.splice(ai,1);renderAreas();break;
+ case 'addProd':S.products.push({id:'p'+uid(),name:'New paint',price:25,cov:13});renderRates();break;
+ case 'delProd':if(S.products.length>1){const id=S.products[+k].id;S.products.splice(+k,1);S.surfaces.forEach(s=>{if(s.prod===id)s.prod=S.products[0].id});S.areas.forEach(a=>a.items.forEach(i=>{if(i.prod===id)i.prod=''}));renderRates();updateCalcs()}break;
+ case 'addSurf':S.surfaces.push({id:'s'+uid(),name:'New surface',unit:'m²',per:1,rate:12,prod:S.products[0]?.id});renderRates();break;
+ case 'delSurf':if(S.surfaces.length>1&&!S.areas.some(a=>a.items.some(i=>i.surf===S.surfaces[+k].id))){S.surfaces.splice(+k,1);renderRates()}else{b.title='In use in an area';b.textContent='!';setTimeout(()=>{if(b.isConnected)b.textContent='×'},1500)}break;
+ case 'resetRates':S.rates=defRates();S.products=defProducts();S.surfaces=defSurfaces();S.areas.forEach(a=>a.items.forEach(i=>{if(!S.surfaces.some(s=>s.id===i.surf))i.surf='s1';if(i.prod&&!S.products.some(p=>p.id===i.prod))i.prod=''}));renderRates();updateCalcs();break;
+ case 'clearLogo':S.job.logo='';renderJob();updateCalcs();break;
+ case 'painterLogo':S.job.logo='../icons/logo.svg';renderJob();updateCalcs();break;
+ case 'saveJob':{const J=lsGet('pqt-jobs',{}),key=S.job.quote||('Job '+Date.now());J[key]={at:new Date().toLocaleString('en-AU',{dateStyle:'medium',timeStyle:'short'}),S};if(lsSet('pqt-jobs',J))renderJob();else alertMsg();break}
+ case 'loadJob':{const J=lsGet('pqt-jobs',{});if(J[k])load(JSON.parse(JSON.stringify(J[k].S)));break}
+ case 'delJob':if(armed!=='j'+k){armed='j'+k;b.textContent='Tap again';setTimeout(()=>{armed='';if(b.isConnected)b.textContent='Delete'},3000);break}{armed='';const J=lsGet('pqt-jobs',{});delete J[k];lsSet('pqt-jobs',J);renderJob()}break;
+ case 'newJob':{const n=blank();n.rates=S.rates;n.products=S.products;n.surfaces=S.surfaces;BIZK.forEach(f=>n.job[f]=S.job[f]??n.job[f]);Object.assign(n.job,{logo:S.job.logo,terms:S.job.terms,estimator:S.job.estimator});load(n);break}
+ case 'sample':load(sample());break;
+ case 'export':{const t=JSON.stringify(S);$('io').value=t;navigator.clipboard?.writeText(t).then(()=>msg('ioMsg','Copied.'),()=>msg('ioMsg','Select the text above and copy it.'));break}
+ case 'import':try{const d=JSON.parse($('io').value);if(!d||!Array.isArray(d.areas)||!d.rates)throw 0;load(d);msg('ioMsg','Job imported.')}catch{msg('ioMsg','That data could not be read as a job.')}break;
+ case 'print':try{window.print()}catch{}msg('propMsg','If no print window opened, open the downloaded file in your browser and print from there.');break;
+ case 'toQuote':{const T=totals(),J=S.job,d={kind:'pqt-scope',client:J.client,site:J.site,phone:J.phone,email:J.email,mob:T.sub>T.base.price?T.mob:0,areas:S.areas.map(a=>({name:a.name,opt:!!a.opt,price:calcArea(a).price,lines:scopeLines(a),notes:a.notes||''}))},t=JSON.stringify(d);$('toQ').value=t;try{localStorage.setItem('pqt-scope-transfer',t)}catch{};$('toQBox').hidden=false;navigator.clipboard?.writeText(t).then(()=>msg('propMsg','Scope code copied.'),()=>msg('propMsg','Copy the code from the box below.'));break}
+ case 'copyProp':navigator.clipboard?.writeText(proposalText()).then(()=>msg('propMsg','Proposal copied.'),()=>msg('propMsg','Copy was blocked here.'));break;
+ }
+});
+function alertMsg(){$('jobs').insertAdjacentHTML('afterbegin','<p class="note">This browser would not save the job. Use Export instead.</p>')}
+$('j-logo').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;if(f.size>400000){$('logoMsg').textContent='That image is over 400 KB. Use a smaller one.';return}const r=new FileReader();r.onload=()=>{S.job.logo=r.result;renderJob();updateCalcs()};r.readAsDataURL(f)});
+
+/* ---------- tabs ---------- */
+let view='job';
+const VIEWS=['job','areas','rates','summary','proposal'];
+function show(){view=VIEWS.includes(location.hash.slice(1))?location.hash.slice(1):'job';document.querySelectorAll('[data-panel]').forEach(s=>s.hidden=s.dataset.panel!==view);document.querySelectorAll('nav.tabs a').forEach(a=>a.toggleAttribute('aria-current',a.getAttribute('href')==='#'+view));
+ if(view==='job')renderJob();if(view==='areas')renderAreas();if(view==='rates')renderRates();if(view==='summary')renderSummary();if(view==='proposal')renderProposal()}
+addEventListener('hashchange',show);
+
+function start(d){S=d?.S||lsGet('pqt-current',null)||sample();S.areas??=[];{const D=BIZ();if(!S.job.company||S.job.company==='Your painting business')Object.assign(S.job,D);else BIZK.forEach(f=>{S.job[f]??='';})}if(S.rates&&+S.rates.vat===12.5)S.rates.vat=10;if(/^50% deposit on acceptance, balance on completion\./.test(S.job.terms||''))S.job.terms=S.job.terms.replace(/^50% deposit on acceptance, balance on completion\./,'Invoicing will be issued after the job is completed, with payment due within 7 days of the invoice date.');if(!S.job.logoSet){S.job.logo||='../icons/logo.svg';S.job.logoSet=1}show();renderAll()}
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}
+</script>
+<script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('../sw.js').catch(()=>{}))</script>
+</body>
+</html>
