@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<link rel="manifest" href="../manifest.webmanifest">
+<meta name="theme-color" content="#1d3557">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Quote & Invoice">
+<link rel="apple-touch-icon" href="../icons/apple-touch-icon.png">
+
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Painting quotation and invoice toolkit</title>
+<meta name="claude:search" content="Letter-style painting quotations and tax invoices in AUD with 10% GST for Peter Lawless Painting & Decorating. Rooms included and excluded, numbered specification clauses from a library by type of work (preparation, ceilings, wet areas, walls, woodwork, feature walls, exterior, Merbau timber, heritage, insurance), lump-sum or itemised pricing, and invoices with deposit or progress claims.">
+<link rel="icon" href="../icons/logo.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fbfaf7,#14161b);--card:light-dark(#fff,#1c1f26);--ink:light-dark(#1b1e24,#eceae4);--mute:light-dark(#5b616b,#a7acb5);--line:light-dark(#e2ded5,#343944);--band:light-dark(#1d3557,#0f1d31);--acc:#2b7fc4;--acc2:#d9481f}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Archivo,Inter,sans-serif;line-height:1.15;margin:0}
+input,select,textarea{font:inherit;font-size:16px;padding:9px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);min-height:44px;width:100%}
+textarea{line-height:1.45}
+button{font:600 15px Inter,sans-serif;min-height:44px;padding:0 16px;border-radius:8px;border:0;background:var(--acc);color:#fff;cursor:pointer}
+button.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+button.sm{min-height:36px;padding:0 10px;font-size:14px}
+:focus-visible{outline:3px solid var(--acc2);outline-offset:2px}
+label{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--mute)}
+.note{font-size:13px;color:var(--mute)}
+.top{background:var(--band);color:#fff}
+.top .in{max-width:1100px;margin:auto;padding:20px 16px;display:flex;flex-wrap:wrap;gap:16px;align-items:center;justify-content:space-between}
+.brand{display:flex;gap:14px;align-items:center}.brand img{width:clamp(64px,11vw,96px);height:auto;flex:none;filter:drop-shadow(0 3px 8px rgba(0,0,0,.35))}
+.top h1{font-size:clamp(24px,4.4vw,38px);font-weight:800}.top p{margin:4px 0 0;color:#c9d4e6;font-size:15px}
+.stat{background:var(--acc2);border-radius:10px;padding:10px 16px}.stat small{display:block;color:#ffe3d8;font-size:13px}.stat b{font:800 24px Archivo,sans-serif}
+nav.tabs{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+nav.tabs .in{max-width:1100px;margin:auto;padding:0 8px;display:flex;overflow-x:auto}
+nav.tabs a{flex:none;padding:14px;color:var(--mute);text-decoration:none;font-weight:600;border-bottom:3px solid transparent}
+nav.tabs a[aria-current]{color:var(--ink);border-color:var(--acc2)}
+main{max-width:1100px;margin:auto;padding:20px 16px 60px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px;margin-bottom:16px}
+.card h2{font-size:21px;margin-bottom:10px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.wide{grid-column:1/-1}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{min-height:40px;padding:0 12px;border-radius:20px;border:1px solid var(--line);background:transparent;color:var(--ink);font-weight:500}
+.chip[data-s="1"]{background:#2b7fc4;border-color:#2b7fc4;color:#fff}
+.chip[data-s="1"]::before{content:"✓ "}
+.chip[data-s="2"]{background:transparent;border-color:var(--acc2);color:var(--acc2);text-decoration:line-through}
+.chip[data-s="2"]::before{content:"✕ ";text-decoration:none;display:inline-block}
+.clause{display:grid;grid-template-columns:34px minmax(0,1fr) auto;gap:8px;align-items:start;padding:10px 0;border-top:1px solid var(--line)}
+.clause .n{font:800 18px Archivo,sans-serif;color:var(--acc);padding-top:9px;text-align:center}
+.clause .tools{display:flex;flex-direction:column;gap:4px}
+.clause .tag{font-size:12px;color:var(--mute);margin-bottom:4px}
+.ln{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,.8fr) minmax(0,1.2fr) minmax(0,1.1fr) 40px;gap:8px;align-items:end;padding:8px 0;border-top:1px solid var(--line)}
+.ln output{padding-bottom:10px;font-weight:600;text-align:right}
+@media(max-width:640px){.ln{grid-template-columns:1fr 1fr 40px}.ln label:first-child{grid-column:1/3}.ln output{grid-column:1/3;text-align:left;padding:0}}
+.x{padding:0;width:40px;min-height:40px;background:transparent;color:var(--mute);border:1px solid var(--line);font-size:18px}
+.tot{margin-left:auto;max-width:360px}.tot div{display:flex;justify-content:space-between;padding:4px 0}.tot .g{border-top:2px solid var(--line);font:800 19px Archivo,sans-serif;padding-top:8px;margin-top:4px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}.seg button{border-radius:0;background:transparent;color:var(--ink);min-height:40px}.seg button[aria-pressed=true]{background:var(--acc);color:#fff}
+/* paper */
+.paper{background:#fff;color:#1b1e24;max-width:820px;margin:0 auto;padding:clamp(20px,5vw,52px);border-radius:6px;box-shadow:0 2px 18px rgba(0,0,0,.12);font-size:15px;line-height:1.6}
+.ph{display:flex;flex-wrap:wrap;justify-content:space-between;gap:16px;border-bottom:3px solid #2b7fc4;padding-bottom:14px;margin-bottom:18px}
+.ph .who{display:flex;gap:16px;align-items:center}.ph img{height:96px;width:auto;flex:none}
+@media(max-width:560px){.ph img{height:70px}.doc-t{text-align:left;width:100%}}
+.ph .nm{font:800 22px Archivo,sans-serif;color:#1d3557}.ph .sm{font-size:13px;color:#5b616b;line-height:1.45}
+.doc-t{text-align:right}.doc-t h2{font-size:26px;color:#1d3557}
+.paper ol{padding-left:22px;margin:10px 0}.paper ol li{margin-bottom:8px;padding-left:4px}
+.pt{width:100%;border-collapse:collapse;margin:12px 0;font-size:14px}.pt th{text-align:left;border-bottom:2px solid #1d3557;padding:6px 4px;font-size:12px;color:#5b616b;text-transform:uppercase;letter-spacing:.04em}.pt td{border-bottom:1px solid #e2ded5;padding:7px 4px;vertical-align:top}.pt .r{text-align:right;white-space:nowrap}
+.ptot{margin-left:auto;max-width:330px}.ptot div{display:flex;justify-content:space-between;padding:4px 0}.ptot .g{border-top:2px solid #1d3557;font:800 19px Archivo,sans-serif;margin-top:4px;padding-top:8px}
+.sign{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(200px,100%),1fr));gap:24px;margin-top:30px}.sign div{border-top:1px solid #1b1e24;padding-top:6px;font-size:13px;color:#5b616b}
+.pfoot{margin-top:26px;font-size:12px;color:#7a808a;text-align:center;border-top:1px solid #e2ded5;padding-top:10px}
+.svc{columns:2 200px;font-size:13px;color:#3a3f48;margin:6px 0;padding-left:18px}
+.tc{font-size:12.5px;line-height:1.5;margin-top:22px}.tc ol{padding-left:20px}.tc li{margin-bottom:5px}.tc ol ol{margin:4px 0}
+@media print{.tc{break-before:page}}
+.box{background:#f2f6fb;border-radius:6px;padding:12px 14px;margin-top:16px;font-size:14px}
+@media print{body>header,nav,.noprint,main>section:not(.printing),footer{display:none!important}main{padding:0}.paper{box-shadow:none;max-width:none;padding:0}}
+</style>
+</head>
+<body>
+<header class="top" style="position:relative"><a href="../" style="position:absolute;top:10px;right:14px;color:#c9d4e6;font:600 13px Inter,sans-serif;text-decoration:none">← All toolkits</a><div class="in">
+<div class="brand"><img src="../icons/logo.svg" alt="Painter on a ladder logo"><div><h1>Quotation &amp; invoice toolkit</h1><p>Write the quote, then invoice the job.</p></div></div>
+<div class="stat"><small>Quote total inc GST</small><b id="hTot"></b></div>
+</div></header>
+<nav class="tabs" aria-label="Sections"><div class="in">
+<a href="#quote">Quotation</a><a href="#qview">Quote letter</a><a href="#invoice">Invoice</a><a href="#iview">Invoice view</a><a href="#biz">Business &amp; saved</a>
+</div></nav>
+<main>
+
+<section data-panel="quote">
+<div class="card"><h2>Client and job</h2><div class="grid">
+<label>Client name<input data-p="q.client"></label>
+<label>Client address<input data-p="q.caddr"></label>
+<label>Site address<input data-p="q.site"></label>
+<label>Client phone<input data-p="q.phone" inputmode="tel"></label>
+<label>Client email<input data-p="q.email" inputmode="email"></label>
+<label>Quote number<input data-p="q.no"></label>
+<label>Quote date<input type="date" data-p="q.date"></label>
+<label>Valid for (days)<input type="number" min="1" data-p="q.valid"></label>
+</div></div>
+
+<div class="card"><h2>Areas included in this quote</h2>
+<p class="note">Tap once to include, twice to exclude (shown as "excludes" in the letter), three times to clear.</p>
+<div class="chips" id="rooms"></div>
+<div class="row" style="margin-top:10px"><input id="newRoom" placeholder="Add another area, e.g. the sunroom" style="flex:1 1 220px"><button class="ghost" data-act="addRoom">Add area</button></div>
+<h3 style="font-size:16px;margin:16px 0 8px">Surfaces being painted</h3>
+<div class="chips" id="surfs"></div>
+<div class="row" style="margin-top:10px"><input id="newSurf" placeholder="Add a surface, e.g. stairwell balustrade" style="flex:1 1 220px"><button class="ghost" data-act="addSurf">Add surface</button></div>
+</div>
+
+<div class="card"><h2>Opening paragraph</h2>
+<p class="note">Type straight into the box to write your own; that switches off the automatic wording.</p>
+<label class="row" style="flex-direction:row;gap:8px;color:var(--ink);font-size:15px"><input type="checkbox" data-p="q.autoIntro" style="width:22px;min-height:22px"> Write it automatically from the areas and surfaces</label>
+<textarea id="intro" data-p="q.intro" rows="4" style="margin-top:8px"></textarea>
+</div>
+
+<div class="card"><h2>Specification (scope details)</h2>
+<p class="note">Pick a type of work to add a ready-made clause, then edit the wording, products and colours.</p>
+<div class="row" style="margin:8px 0 4px">
+<select id="libType" aria-label="Type of work" style="flex:1 1 180px"></select>
+<select id="libItem" aria-label="Clause" style="flex:2 1 260px"></select>
+<button data-act="addClause">Add clause</button><button class="ghost" data-act="blankClause">Blank clause</button>
+</div>
+<div id="clauses"></div>
+<h3 style="font-size:16px;margin:16px 0 6px">Type or paste your own scope details</h3>
+<p class="note">Write each item on its own line or numbered (1. 2. 3.). Each one becomes a numbered clause you can still edit.</p>
+<textarea id="freeText" rows="6" placeholder="1. Surface imperfections will be patched, sanded, and sealed with a Dulux sealer undercoat.&#10;2. All ceilings, except in the bathroom, will receive two coats of Berger Ultra Flat in Lexicon Quarter."></textarea>
+<div class="row" style="margin-top:8px"><button data-act="addFree">Add as numbered clauses</button><span class="note" id="freeMsg"></span></div>
+</div>
+
+<div class="card"><h2>Price</h2>
+<div class="seg" role="group" aria-label="Pricing style"><button data-act="mode" data-m="lump">Lump sum</button><button data-act="mode" data-m="lines">Itemised</button></div>
+<div id="lumpBox" style="margin-top:12px"><div class="grid">
+<label>Total amount inc GST (AUD)<input type="number" step="1" min="0" data-p="q.lump" inputmode="decimal"></label>
+<label>Description on the invoice<input data-p="q.lumpDesc"></label></div></div>
+<div id="linesBox" style="margin-top:12px"><div id="lines"></div><button class="ghost" data-act="addLine" style="margin-top:8px">+ Add line</button>
+<p class="note">Line prices are ex GST. GST is added on top.</p></div>
+<div class="tot" id="qtot" style="margin-top:12px"></div>
+<h3 style="font-size:16px;margin:18px 0 8px">Optional extras (not in the total)</h3>
+<div id="extras"></div><button class="ghost" data-act="addExtra">+ Add optional extra</button>
+</div>
+
+<div class="card"><h2>Closing and terms</h2><div class="grid">
+<label class="wide">Closing paragraph<textarea data-p="q.closing" rows="3"></textarea></label>
+<label>Sign-off<input data-p="q.signoff"></label>
+<label class="wide">Payment summary line (shown under the signature)<textarea data-p="q.terms" rows="2"></textarea></label>
+<label class="wide">Terms and conditions (one clause per line; start a line with - for a sub-item; text before the first colon prints in bold)<textarea data-p="q.tc" rows="16"></textarea></label>
+</div><div class="row" style="margin-top:8px"><button class="ghost" data-act="resetTC">Reset to standard terms</button><span class="note" id="tcMsg"></span></div></div>
+
+<div class="card"><h2>Bring in a job from the scoping toolkit</h2>
+<p class="note">In the scoping toolkit, open Scope sheet and press "Send to quotation". On the same device just press "Bring in the scope"; on another device paste the code here first.</p>
+<textarea id="scopeIn" rows="3" placeholder="Paste the scope code here"></textarea>
+<div class="row" style="margin-top:8px"><button class="ghost" data-act="importScope">Bring in the scope</button><span class="note" id="scopeMsg"></span></div>
+</div>
+</section>
+
+<section data-panel="qview" hidden>
+<div class="row noprint" style="margin-bottom:14px"><button data-act="print">Print or save as PDF</button><button class="ghost" data-act="copyQ">Copy as email text</button><button class="ghost" data-act="toInvoice">Turn into invoice</button><span class="note" id="qMsg"></span></div>
+<div class="paper" id="qpaper"></div>
+</section>
+
+<section data-panel="invoice" hidden>
+<div class="card"><h2>Invoice details</h2>
+<p class="note" id="invFrom"></p>
+<div class="grid">
+<label>Invoice number<input data-p="inv.no"></label>
+<label>Invoice date<input type="date" data-p="inv.date"></label>
+<label>Payment due (days)<input type="number" min="0" data-p="inv.due"></label>
+<label>Client reference or order no.<input data-p="inv.ref"></label>
+</div>
+<h3 style="font-size:16px;margin:16px 0 8px">What this invoice claims</h3>
+<div class="seg" role="group" aria-label="Claim type"><button data-act="stage" data-s="full">Full amount</button><button data-act="stage" data-s="deposit">Deposit</button><button data-act="stage" data-s="progress">Progress claim</button><button data-act="stage" data-s="final">Final balance</button></div>
+<div class="grid" style="margin-top:12px">
+<label id="pctL">Percentage of contract (%)<input type="number" min="0" max="100" step="1" data-p="inv.pct"></label>
+<label>Other payments received, inc GST (AUD)<input type="number" min="0" step="1" data-p="inv.paid"></label>
+</div>
+<div id="claims" style="margin-top:12px"></div>
+</div>
+<div class="card"><h2>Invoice lines</h2>
+<label class="row" style="flex-direction:row;gap:8px;color:var(--ink);font-size:15px"><input type="checkbox" data-p="inv.linked" style="width:22px;min-height:22px"> Keep linked to the quotation (updates automatically)</label>
+<p class="note">Prices ex GST. Add variations or extras done on site below.</p>
+<div id="ilines"></div><div class="row" style="margin-top:8px"><button class="ghost" data-act="addVar">+ Add variation</button><button class="ghost" data-act="addILine" id="addILineB">+ Add invoice line</button></div>
+<div class="tot" id="itot" style="margin-top:12px"></div>
+</div>
+<div class="card"><h2>Payment details</h2><div class="grid">
+<label>Account name<input data-p="biz.accName"></label>
+<label>BSB<input data-p="biz.bsb" inputmode="numeric"></label>
+<label>Account number<input data-p="biz.accNo" inputmode="numeric"></label>
+<label class="wide">Notes on the invoice<textarea data-p="inv.notes" rows="2"></textarea></label>
+</div><p class="note">Bank details are kept in this browser only and print on the invoice.</p></div>
+</section>
+
+<section data-panel="iview" hidden>
+<div class="row noprint" style="margin-bottom:14px"><button data-act="print">Print or save as PDF</button><button class="ghost" data-act="copyI">Copy as email text</button><button class="ghost" data-act="recordClaim">Record as issued and start next claim</button><span class="note" id="iMsg"></span></div>
+<div class="paper" id="ipaper"></div>
+</section>
+
+<section data-panel="biz" hidden>
+<div class="card"><h2>Your business</h2><div class="grid">
+<label>Business name<input data-p="biz.company"></label>
+<label>Trade line<input data-p="biz.trade"></label>
+<label>Mobile<input data-p="biz.phone"></label>
+<label>Email<input data-p="biz.email"></label>
+<label>Business address (optional)<input data-p="biz.addr"></label>
+<label>Licence number<input data-p="biz.lic"></label>
+<label>ABN<input data-p="biz.abn"></label>
+<label>Trade membership<input data-p="biz.member"></label>
+<label>Guarantee statement<input data-p="biz.guarantee"></label>
+<label>Products statement<input data-p="biz.products"></label>
+<label class="wide">Services (one per line)<textarea data-p="biz.services" rows="5"></textarea></label>
+<label>GST (%)<input type="number" step="0.5" data-p="biz.gst"></label>
+<label>Logo (PNG or JPG, under 400 KB)<input id="logoFile" type="file" accept="image/png,image/jpeg"></label>
+</div>
+<div class="row" style="margin-top:10px"><button class="ghost" data-act="painterLogo">Use painter logo</button><button class="ghost" data-act="clearLogo">Remove logo</button><span class="note" id="logoMsg"></span></div>
+</div>
+<div class="card"><h2>Saved quotes and invoices</h2>
+<p class="note">Saved in this browser only. Use Export to keep a copy or move to another device.</p>
+<div class="row"><button data-act="save">Save this job</button><button class="ghost" data-act="newJob">Start a new quote</button><button class="ghost" data-act="sample">Load sample quote</button></div>
+<div id="jobs" style="margin-top:12px"></div>
+<details style="margin-top:14px"><summary>Export or import</summary>
+<textarea id="io" rows="4" style="margin-top:10px"></textarea>
+<div class="row" style="margin-top:8px"><button class="ghost" data-act="export">Export and copy</button><button class="ghost" data-act="import">Import</button><span class="note" id="ioMsg"></span></div></details>
+</div>
+</section>
+</main>
+<footer class="note" style="text-align:center;padding:20px 16px 40px">© 2026 Vuvale-Creation Enterprise &amp; Consultancy · Quotation &amp; invoice toolkit</footer>
+
+<script>
+{
+const $=i=>document.getElementById(i);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid=()=>Math.random().toString(36).slice(2,9);
+const money=n=>'$'+(+n||0).toLocaleString('en-AU',{minimumFractionDigits:2,maximumFractionDigits:2});
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const fmtDate=s=>{if(!s)return '';const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d).toLocaleDateString('en-AU',{day:'numeric',month:'long',year:'numeric'})};
+const addDays=(s,n)=>{const[y,m,d]=(s||today()).split('-').map(Number);return new Date(y,m-1,d+(+n||0)).toLocaleDateString('en-AU',{day:'numeric',month:'long',year:'numeric'})};
+const joinList=a=>a.length<2?(a[0]||''):a.slice(0,-1).join(', ')+', and '+a.at(-1);
+const lsGet=(k,f)=>{try{const v=localStorage.getItem(k);return v?JSON.parse(v):f}catch{return f}};
+const lsSet=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));return true}catch{return false}};
+
+const LIB={
+'Preparation':['Surface imperfections will be patched, sanded, and sealed with a Dulux sealer undercoat.','All surfaces will be washed down, loose and flaking paint scraped back, and edges feathered smooth before painting.','Cracks and gaps will be filled with a flexible gap filler and sanded flush.','Furniture will be moved to the centre of each room and covered, and floors protected with drop sheets.'],
+'Ceilings':['All ceilings, except in the bathroom, will receive two coats of Berger Ultra Flat in Lexicon Quarter.','All ceilings will receive two coats of ceiling flat white.','Cornices will be filled where cracked and painted with the ceilings.'],
+'Wet areas':['The bathroom ceiling will be sealed with a sealer undercoat and finished with two coats of Dulux anti-mould low sheen acrylic.','The walls of the bathroom, laundry and toilet will receive two coats of anti-mould low sheen acrylic.'],
+'Walls':['The walls will be painted with two coats of Berger Everlast low sheen acrylic in Beige Royal Quarter.','The walls will be painted with two coats of [product] in [colour].','Bare or patched plasterboard will be sealed with a sealer undercoat before the finish coats.'],
+'Woodwork and doors':['The woodwork will be primed with a Dulux sealer undercoat and then coated with two layers of Aqua Enamel semi-gloss acrylic.','Doors, frames and skirting boards will be lightly sanded and finished with two coats of semi-gloss enamel.','Inside wardrobes will receive two coats of low sheen acrylic to match the walls.'],
+'Feature walls':['Feature walls will be finished in a suede-effect coating in the colour chosen by the client.','The feature wall will receive two coats of [product] in [colour].'],
+'Exterior':['All exterior walls will be pressure-cleaned, loose paint removed, bare areas spot-primed, and finished with two coats of exterior low sheen acrylic.','Eaves will receive two coats of exterior ceiling flat, and fascias and gutters two coats of exterior gloss.','Exterior doors and window frames will be sanded, primed where bare, and finished with two coats of exterior gloss.'],
+'Merbau timber':['The Merbau decking will be cleaned, tannin stains removed, and coated with two coats of timber decking oil.','Merbau joinery will be sanded back and finished with two coats of clear exterior timber finish.'],
+'Heritage restoration':['Heritage surfaces will be restored using period-appropriate colours and products, with lead-safe preparation where older paint is present.','Decorative mouldings and timber details will be cleaned, repaired and repainted to match the original finish.'],
+'Insurance work':['Damaged areas will be made good as per the insurance assessment, matching existing colours as closely as possible.','A written report with before and after photos will be supplied for the insurer.'],
+'Clean-up':['On completion all rubbish will be removed and the site left clean and tidy.','Fixtures, light fittings and power points will be masked or removed and refitted.']};
+const ROOMS=['three bedrooms','the lounge','kitchen','dining room','hallway','bathroom','laundry','toilet','inside wardrobes','the garage','the exterior walls','eaves and fascias','the deck','fences'];
+const SURFS=['ceilings','walls','woodwork','doors','window frames','skirting boards'];
+const BIZ=()=>({company:'Peter Lawless',trade:'Painting & Decorating',phone:'0448 211 132',email:'peterlawlesspainting@gmail.com',addr:'',lic:'64491C',abn:'27 322 802 458',member:'Master Painters Australia',services:'Interior / exterior painting\nFeature walls – suede effect\nRestoration work – heritage painting\nInsurance work\nSpecialising in Merbau timber',guarantee:'All work guaranteed',products:'All products are G.P.C. Approved',gst:10,logo:'../icons/logo.svg',accName:'',bsb:'',accNo:''});
+const ln=(d='',q=1,u=0)=>({id:uid(),d,q,u});
+const TC=`Acceptance: This quotation is accepted when the client signs and returns it, or confirms acceptance in writing (including by email). Work will be scheduled once acceptance is received.
+Scope of work: The price covers only the work described in this quotation. Anything not listed is excluded.
+Variations: Any change or additional work requested by the client, or found to be needed because of conditions not visible at the time of quoting (such as rotten timber, cracked render, water damage or mould), will be agreed in writing and priced as a variation before it is carried out.
+Progress invoicing: Invoices will be raised according to the progress of the works, as follows:
+- First progress claim: on completion of surface preparation, repairs and undercoating – 40% of the contract price.
+- Second progress claim: on completion of finish coats to the main areas – 40% of the contract price.
+- Final claim: on completion of the works and the client walk-through – the balance of the contract price, plus any approved variations.
+- Jobs completed within one week will be invoiced in full on completion.
+Payment: Each invoice is payable within 7 days of the invoice date by direct deposit to the account shown on the invoice. All prices are in Australian dollars and include GST unless stated otherwise.
+Late payment: If an invoice is not paid by its due date, work may be suspended after written notice until payment is received, and the completion date will be extended accordingly. Reasonable costs of recovering overdue amounts may be added to the amount owing.
+Colours and products: Colours must be confirmed in writing by the client before work starts. Colour changes after painting has begun will be charged as a variation. Products will be as specified, or an equivalent agreed with the client.
+Site access: The client will provide clear access, power and water during normal working hours, and remove or secure valuables, fragile items and furnishings unless moving them is included in the scope.
+Weather and delays: Exterior work depends on suitable weather. Start and completion dates are estimates and may be extended for weather, client delays or variations.
+Existing surfaces: New paint will improve, but may not hide, defects in existing surfaces such as uneven plaster, staining or previous poor workmanship. Any hazardous material found during the work, such as lead-based paint or asbestos, will be reported to the client and dealt with as a variation in line with safety requirements.
+Guarantee: All workmanship is guaranteed. Defects in workmanship reported in writing within 12 months of completion will be put right at no cost. The guarantee does not cover damage from structural movement, moisture, impact, abrasive cleaning or fair wear and tear.
+Ownership of materials: Materials supplied remain the property of the contractor until all invoices are paid in full.
+Cancellation: If the client cancels after acceptance, work completed and materials purchased up to that date will be invoiced.
+Validity: This quotation is valid for the period stated above. Prices may be reviewed after that date.`;
+function blankQ(){return{client:'',caddr:'',site:'',phone:'',email:'',no:'Q-'+String(Date.now()).slice(-4),date:today(),valid:30,rooms:ROOMS.map(n=>({n,s:0})),surfs:SURFS.map(n=>({n,s:['ceilings','walls','woodwork'].includes(n)?1:0})),autoIntro:true,intro:'',clauses:[],mode:'lump',lump:0,lumpDesc:'Painting works as per quotation',lines:[ln('Preparation and painting as specified',1,0)],extras:[],closing:'I look forward to hearing from you soon if you decide to accept my quote and wish to proceed. Please don\'t hesitate to contact me with any questions.',signoff:'Kind regards,',terms:'Invoices will be raised according to the progress of the works, as set out in the terms and conditions below.',tc:TC}}
+function blankInv(){return{no:'',date:today(),due:7,ref:'',stage:'full',pct:100,paid:0,notes:'Thank you for your business.',lines:[],from:'',linked:true,vars:[],claims:[]}}
+function qLines(){const q=S.q,c=qCalc();return q.mode==='lump'?[{id:'ql',d:`${q.lumpDesc||'Painting works as per quotation'} ${q.no}${q.site?' – '+q.site:''}`,q:1,u:Math.round(c.ex*100)/100}]:q.lines.map(l=>({...l}))}
+function invLines(){return[...(S.inv.linked?qLines():S.inv.lines),...S.inv.vars.filter(v=>v.d||+v.u).map(v=>({...v,d:'Variation: '+v.d}))]}
+function sampleQ(){const q=blankQ();Object.assign(q,{client:'Mrs Jane Smith',caddr:'14 Sample Court, Mayfield',site:'14 Sample Court, Mayfield',no:'Q-0001',lump:7920});
+ q.rooms.forEach(r=>r.s=r.n==='the garage'?2:['the exterior walls','eaves and fascias','the deck','fences'].includes(r.n)?0:1);
+ q.clauses=[['Preparation',0],['Ceilings',0],['Wet areas',0],['Walls',0],['Woodwork and doors',0]].map(([t,i])=>({id:uid(),t,x:LIB[t][i]}));return q}
+
+let S,view='quote';
+function get(p){return p.split('.').reduce((o,k)=>o?.[k],S)}
+function set(p,v){const ks=p.split('.'),l=ks.pop();ks.reduce((o,k)=>o[k],S)[l]=v}
+const G=()=>(+S.biz.gst||0)/100;
+
+/* ---- calc ---- */
+function qCalc(){const q=S.q;let ex,gst,inc;
+ if(q.mode==='lump'){inc=+q.lump||0;ex=inc/(1+G());gst=inc-ex}else{ex=q.lines.reduce((a,l)=>a+(+l.q||0)*(+l.u||0),0);gst=ex*G();inc=ex+gst}
+ return{ex,gst,inc}}
+function iCalc(){const v=S.inv,ex=invLines().reduce((a,l)=>a+(+l.q||0)*(+l.u||0),0),gst=ex*G(),inc=ex+gst;
+ let claim=inc;if(v.stage==='deposit'||v.stage==='progress')claim=inc*(+v.pct||0)/100;
+ const prev=(v.claims||[]).reduce((a,c)=>a+(+c.amount||0),0),paid=prev+(+v.paid||0),due=v.stage==='final'||v.stage==='full'?Math.max(0,inc-paid):Math.max(0,claim);
+ const dueEx=due/(1+G());return{ex,gst,inc,claim,paid,prev,due,dueEx,dueGst:due-dueEx}}
+function autoIntro(){const q=S.q,inc=q.rooms.filter(r=>r.s===1).map(r=>r.n),exc=q.rooms.filter(r=>r.s===2).map(r=>r.n),sf=q.surfs.filter(s=>s.s===1).map(s=>s.n);
+ let t=`As requested, this quotation covers the preparation and painting of ${sf.length?joinList(sf):'the nominated surfaces'}${inc.length?' in '+joinList(inc):''}.`;
+ if(exc.length)t+=` Please be advised that this quotation excludes the painting of ${joinList(exc)}.`;return t}
+
+/* ---- render quote form ---- */
+function bindValues(scope){scope.querySelectorAll('[data-p]').forEach(e=>{const v=get(e.dataset.p);if(e.type==='checkbox')e.checked=!!v;else if(document.activeElement!==e)e.value=v??''})}
+function renderChips(){
+ $('rooms').innerHTML=S.q.rooms.map((r,i)=>`<button class="chip" data-act="room" data-i="${i}" data-s="${r.s}" aria-label="${esc(r.n)}: ${['not in quote','included','excluded'][r.s]}">${esc(r.n)}</button>`).join('');
+ $('surfs').innerHTML=S.q.surfs.map((r,i)=>`<button class="chip" data-act="surf" data-i="${i}" data-s="${r.s}" aria-pressed="${r.s===1}">${esc(r.n)}</button>`).join('')}
+function renderClauses(){
+ $('clauses').innerHTML=S.q.clauses.map((c,i)=>`<div class="clause"><div class="n">${i+1}</div><div><div class="tag">${esc(c.t||'Custom')}</div><textarea rows="2" data-p="q.clauses.${i}.x" aria-label="Clause ${i+1}">${esc(c.x)}</textarea></div><div class="tools"><button class="x" data-act="up" data-i="${i}" aria-label="Move up">↑</button><button class="x" data-act="down" data-i="${i}" aria-label="Move down">↓</button><button class="x" data-act="delClause" data-i="${i}" aria-label="Delete clause">×</button></div></div>`).join('')||'<p class="note" style="padding:10px 0">No clauses yet. Choose a type of work above and press Add clause.</p>'}
+function lineRows(arr,path,id){return arr.map((l,i)=>`<div class="ln"><label>Description<input data-p="${path}.${i}.d" value="${esc(l.d)}"></label><label>Qty<input type="number" step="any" data-p="${path}.${i}.q" value="${esc(l.q)}"></label><label>Unit price ex GST<input type="number" step="any" data-p="${path}.${i}.u" value="${esc(l.u)}" inputmode="decimal"></label><output id="${id}${i}">${money((+l.q||0)*(+l.u||0))}</output><button class="x" data-act="delLine" data-path="${path}" data-i="${i}" aria-label="Remove line">×</button></div>`).join('')}
+function renderLines(){$('lines').innerHTML=lineRows(S.q.lines,'q.lines','lo');$('extras').innerHTML=lineRows(S.q.extras,'q.extras','eo')||'<p class="note">None.</p>'}
+function renderQuoteForm(){
+ renderChips();renderClauses();renderLines();
+ if(S.q.autoIntro)S.q.intro=autoIntro();
+ document.querySelectorAll('[data-act=mode]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===S.q.mode));
+ $('lumpBox').hidden=S.q.mode!=='lump';$('linesBox').hidden=S.q.mode!=='lines';
+ bindValues(document.querySelector('[data-panel=quote]'));updateTotals()}
+function updateTotals(){const c=qCalc();$('hTot').textContent=money(c.inc);
+ $('qtot').innerHTML=`<div><span>Subtotal ex GST</span><span>${money(c.ex)}</span></div><div><span>GST ${+S.biz.gst}%</span><span>${money(c.gst)}</span></div><div class="g"><span>Total inc GST</span><span>${money(c.inc)}</span></div>`;
+ S.q.lines.forEach((l,i)=>{const o=$('lo'+i);if(o)o.textContent=money((+l.q||0)*(+l.u||0))});S.q.extras.forEach((l,i)=>{const o=$('eo'+i);if(o)o.textContent=money((+l.q||0)*(+l.u||0))});
+ if($('itot')){const k=iCalc();S.inv.lines.forEach((l,i)=>{const o=$('io'+i);if(o)o.textContent=money((+l.q||0)*(+l.u||0))});S.inv.vars.forEach((l,i)=>{const o=$('vo'+i);if(o)o.textContent=money((+l.q||0)*(+l.u||0))});
+  $('itot').innerHTML=`<div><span>Contract ex GST</span><span>${money(k.ex)}</span></div><div><span>GST</span><span>${money(k.gst)}</span></div><div><span>Contract inc GST</span><span>${money(k.inc)}</span></div>${S.inv.stage==='deposit'||S.inv.stage==='progress'?`<div><span>This claim (${+S.inv.pct||0}%)</span><span>${money(k.claim)}</span></div>`:''}${(S.inv.stage==='final'||S.inv.stage==='full')&&k.paid?`<div><span>Less invoiced / paid</span><span>−${money(k.paid)}</span></div>`:''}<div class="g"><span>Amount due</span><span>${money(k.due)}</span></div>`}
+ if(view==='qview')renderQPaper();if(view==='iview')renderIPaper();save()}
+function save(){lsSet('pqi-current',S);window.claude?.hot?.snapshot?.(()=>({S}))}
+
+/* ---- paper ---- */
+function letterhead(title,no,extra=''){const B=S.biz;const reg=[B.lic&&'Lic No. '+B.lic,B.abn&&'ABN '+B.abn].filter(Boolean).map(esc).join(' · ');
+ return `<div class="ph"><div class="who">${B.logo?`<img src="${esc(B.logo)}" alt="Business logo">`:''}<div><div class="nm">${esc(B.company)}</div>${B.trade?`<div style="font-weight:600">${esc(B.trade)}</div>`:''}<div class="sm">${[B.phone&&'Mob: '+B.phone,B.email].filter(Boolean).map(esc).join(' · ')}${B.addr?'<br>'+esc(B.addr):''}${reg?'<br>'+reg:''}${B.member?'<br>Member, '+esc(B.member):''}</div></div></div><div class="doc-t"><h2>${title}</h2><div style="font-size:14px">${esc(no)}</div>${extra}</div></div>`}
+function servicesBox(){const B=S.biz,sv=(B.services||'').split('\n').map(s=>s.trim()).filter(Boolean);if(!sv.length&&!B.guarantee&&!B.products)return '';
+ return `<div class="box"><b style="color:#1d3557">Our services</b>${sv.length?`<ul class="svc">${sv.map(s=>`<li>${esc(s)}</li>`).join('')}</ul>`:''}${[B.guarantee,B.products].filter(Boolean).map(t=>`<div style="font-weight:600">${esc(t)}</div>`).join('')}</div>`}
+function tcHtml(){const ls=(S.q.tc||'').split('\n').map(s=>s.trim()).filter(Boolean);if(!ls.length)return '';
+ const fmt=l=>esc(l).replace(/^([^:]{3,40}):/,'<b>$1:</b>');let h='',sub=false,first=true;
+ ls.forEach(l=>{if(/^[-•]/.test(l)){if(!sub){h+='<ol type="a">';sub=true}h+=`<li>${fmt(l.replace(/^[-•]\s*/,''))}</li>`}else{if(sub){h+='</ol>';sub=false}h+=(first?'':'</li>')+`<li>${fmt(l)}`;first=false}});
+ if(sub)h+='</ol>';if(!first)h+='</li>';
+ return `<div class="tc"><h3 style="font-size:17px;color:#1d3557;margin-bottom:6px">Terms and conditions</h3><ol>${h}</ol></div>`}
+function renderQPaper(){const q=S.q,B=S.biz,c=qCalc(),first=(q.client||'').trim();
+ const lines=q.mode==='lines'?`<table class="pt"><thead><tr><th>Item</th><th class="r">Qty</th><th class="r">Rate</th><th class="r">Amount</th></tr></thead><tbody>${q.lines.map(l=>`<tr><td>${esc(l.d)}</td><td class="r">${esc(l.q)}</td><td class="r">${money(l.u)}</td><td class="r">${money((+l.q||0)*(+l.u||0))}</td></tr>`).join('')}</tbody></table><div class="ptot"><div><span>Subtotal ex GST</span><span>${money(c.ex)}</span></div><div><span>GST ${+B.gst}%</span><span>${money(c.gst)}</span></div><div class="g"><span>Total inc GST</span><span>${money(c.inc)}</span></div></div>`:'';
+ const ext=q.extras.filter(e=>e.d);
+ $('qpaper').innerHTML=letterhead('Quotation',q.no,`<div style="font-size:13px;color:#5b616b">${fmtDate(q.date)}</div>`)+
+ `<p style="margin:0 0 14px">${esc(q.client||'Client name')}${q.caddr?'<br>'+esc(q.caddr):''}</p>
+<p><b>Re: Painting quotation${q.site?' – '+esc(q.site):''}</b></p>
+<p>Dear ${esc(first||'Sir/Madam')},</p>
+<p>${esc(q.intro)}</p>
+${q.clauses.length?`<ol>${q.clauses.filter(x=>x.x.trim()).map(x=>`<li>${esc(x.x)}</li>`).join('')}</ol>`:''}
+${lines}
+<p>The total amount, covering labour and materials and inclusive of GST, is <b>${money(c.inc)}</b>${q.mode==='lump'?` (${money(c.ex)} plus GST of ${money(c.gst)})`:''}.</p>
+${ext.length?`<p style="margin-bottom:4px"><b>Optional extras</b> (not included in the total above, prices inc GST):</p><ul style="margin-top:0">${ext.map(e=>`<li>${esc(e.d)} – ${money((+e.q||0)*(+e.u||0)*(1+G()))}</li>`).join('')}</ul>`:''}
+<p>${esc(q.closing)}</p>
+<p style="margin-bottom:0">${esc(q.signoff)}</p><p style="margin-top:28px"><b>${esc(B.company)}</b>${B.trade?'<br>'+esc(B.trade):''}</p>
+<p style="font-size:13px;color:#5b616b">This quotation is valid until ${addDays(q.date,q.valid)}.${q.terms?' '+esc(q.terms):''}</p>
+${servicesBox()}
+${tcHtml()}
+<div class="sign"><div>Accepted by (client signature) and date</div><div>Name in print</div></div>
+<div class="pfoot">${[B.company+(B.trade?' '+B.trade:''),B.lic&&'Lic No. '+B.lic,B.abn&&'ABN '+B.abn,'Quotation '+q.no].filter(Boolean).map(esc).join(' · ')}</div>`}
+function renderIPaper(){const v=S.inv,q=S.q,B=S.biz,k=iCalc();
+ const stageTxt={full:'',deposit:`Deposit claim: ${+v.pct||0}% of the contract`,progress:`Progress claim: ${+v.pct||0}% of the contract`,final:'Final claim: balance of contract'}[v.stage];
+ $('ipaper').innerHTML=letterhead('Tax invoice',v.no||'INV-',`<div style="font-size:13px;color:#5b616b">Date: ${fmtDate(v.date)}<br>Due: ${addDays(v.date,v.due)}</div>`)+
+ `<div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(min(200px,100%),1fr));margin-bottom:10px"><div><div style="font-size:12px;color:#5b616b">Bill to</div>${esc(q.client||'—')}${q.caddr?'<br>'+esc(q.caddr):''}</div><div><div style="font-size:12px;color:#5b616b">Job</div>${esc(q.site||'—')}<br>Quotation ${esc(v.from||q.no)}${v.ref?'<br>Ref: '+esc(v.ref):''}</div></div>
+<table class="pt"><thead><tr><th>Description</th><th class="r">Qty</th><th class="r">Rate ex GST</th><th class="r">Amount</th></tr></thead><tbody>${invLines().map(l=>`<tr><td>${esc(l.d)}</td><td class="r">${esc(l.q)}</td><td class="r">${money(l.u)}</td><td class="r">${money((+l.q||0)*(+l.u||0))}</td></tr>`).join('')}</tbody></table>
+<div class="ptot"><div><span>Contract ex GST</span><span>${money(k.ex)}</span></div><div><span>GST ${+B.gst}%</span><span>${money(k.gst)}</span></div><div><span>Contract inc GST</span><span>${money(k.inc)}</span></div>
+${stageTxt&&v.stage!=='final'?`<div><span>${esc(stageTxt)}</span><span>${money(k.claim)}</span></div>`:''}
+${(v.stage==='final'||v.stage==='full')&&k.paid?`<div><span>Less previously invoiced / paid</span><span>−${money(k.paid)}</span></div>`:''}
+<div class="g"><span>Amount due</span><span>${money(k.due)}</span></div><div style="font-size:13px;color:#5b616b"><span>Includes GST of</span><span>${money(k.dueGst)}</span></div></div>
+${stageTxt?`<p style="font-size:14px"><b>${esc(stageTxt)}</b></p>`:''}
+${(v.claims||[]).length?`<p style="font-size:13px;color:#5b616b;margin-bottom:2px"><b>Claims to date</b></p><table class="pt" style="font-size:13px"><tbody>${v.claims.map(c=>`<tr><td>${esc(c.no)}</td><td>${esc(fmtDate(c.date))}</td><td>${esc(c.label)}</td><td class="r">${money(c.amount)}</td></tr>`).join('')}</tbody></table>`:''}
+${B.accName||B.bsb||B.accNo?`<div class="box"><b style="color:#1d3557">How to pay</b><br>Direct deposit to ${esc(B.accName)}${B.bsb?' · BSB '+esc(B.bsb):''}${B.accNo?' · Account '+esc(B.accNo):''}<br>Please use ${esc(v.no||'the invoice number')} as the reference.</div>`:''}
+${v.notes?`<p>${esc(v.notes)}</p>`:''}
+<div class="pfoot">${[B.company+(B.trade?' '+B.trade:''),B.abn&&'ABN '+B.abn,B.lic&&'Lic No. '+B.lic,'Tax invoice '+(v.no||'')].filter(Boolean).map(esc).join(' · ')}</div>`}
+function qText(){const q=S.q,c=qCalc(),B=S.biz,L=[];L.push(`Re: Painting quotation${q.site?' – '+q.site:''} (${q.no})`,'',`Dear ${q.client||'Sir/Madam'},`,'',q.intro,'');q.clauses.filter(x=>x.x.trim()).forEach((x,i)=>L.push(`${i+1}. ${x.x}`,''));
+ if(q.mode==='lines'){q.lines.forEach(l=>L.push(`${l.d}: ${money((+l.q||0)*(+l.u||0))} ex GST`));L.push('')}
+ L.push(`The total amount, covering labour and materials and inclusive of GST, is ${money(c.inc)}.`,'');const ext=q.extras.filter(e=>e.d);if(ext.length){L.push('Optional extras (not included, inc GST):');ext.forEach(e=>L.push(`- ${e.d}: ${money((+e.q||0)*(+e.u||0)*(1+G()))}`));L.push('')}
+ L.push(q.closing,'',q.signoff,B.company,B.trade,[B.phone&&'Mob: '+B.phone,B.email].filter(Boolean).join(' | '),[B.lic&&'Lic No. '+B.lic,B.abn&&'ABN '+B.abn].filter(Boolean).join(' | '));const tl=(q.tc||'').split('\n').map(s=>s.trim()).filter(Boolean);if(tl.length){L.push('','TERMS AND CONDITIONS');let n=0,a=0;tl.forEach(l=>{if(/^[-•]/.test(l))L.push('   '+String.fromCharCode(97+a++)+') '+l.replace(/^[-•]\s*/,''));else{a=0;L.push((++n)+'. '+l)}})}
+ return L.join('\n')}
+function iText(){const v=S.inv,k=iCalc(),B=S.biz;return [`Tax invoice ${v.no} – ${B.company} ${B.trade}`,`ABN ${B.abn}`,`Date: ${fmtDate(v.date)} · Due: ${addDays(v.date,v.due)}`,'',...v.lines.map(l=>`${l.d}: ${money((+l.q||0)*(+l.u||0))} ex GST`),'',`Amount due: ${money(k.due)} (includes GST of ${money(k.dueGst)})`,B.accName||B.bsb||B.accNo?`Pay to ${B.accName} BSB ${B.bsb} Account ${B.accNo}, reference ${v.no}`:'',v.notes].filter(x=>x!==undefined).join('\n')}
+
+/* ---- invoice form ---- */
+function renderInvForm(){const v=S.inv;
+ $('invFrom').textContent=v.linked?`Linked to quotation ${S.q.no}: any change to the quote updates this invoice automatically.`:'Unlinked: these lines no longer follow the quote. Tick "Keep linked" to follow it again.';
+ document.querySelectorAll('[data-act=stage]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.s===v.stage));
+ $('pctL').hidden=!(v.stage==='deposit'||v.stage==='progress');$('addILineB').hidden=!!v.linked;
+ $('claims').innerHTML=v.claims.length?`<h3 style="font-size:16px;margin:4px 0 6px">Claims already issued</h3>${v.claims.map(c=>`<div class="row" style="border-top:1px solid var(--line);padding:6px 0"><span style="flex:1 1 200px">${esc(c.no)} · ${esc(fmtDate(c.date))} · ${esc(c.label)}</span><b>${money(c.amount)}</b></div>`).join('')}<button class="ghost sm" data-act="undoClaim" style="margin-top:6px">Undo last recorded claim</button>`:'<p class="note">No claims recorded yet. After sending an invoice, press "Record as issued" on Invoice view so the next claim deducts it.</p>';
+ $('ilines').innerHTML=(v.linked?`<table class="pt" style="color:inherit"><tbody>${qLines().map(l=>`<tr><td>${esc(l.d)}</td><td class="r">${esc(l.q)} × ${money(l.u)}</td><td class="r">${money((+l.q||0)*(+l.u||0))}</td></tr>`).join('')}</tbody></table>`:(lineRows(v.lines,'inv.lines','io')||'<p class="note">No lines yet.</p>'))+`<h3 style="font-size:16px;margin:14px 0 6px">Variations and extras done on site</h3>`+(lineRows(v.vars,'inv.vars','vo')||'<p class="note">None.</p>');
+ bindValues(document.querySelector('[data-panel=invoice]'));updateTotals()}
+function renderBiz(){bindValues(document.querySelector('[data-panel=biz]'));$('logoMsg').textContent=S.biz.logo==='../icons/logo.svg'?'Using the painter logo.':S.biz.logo?'Your logo added.':'No logo.';
+ const J=lsGet('pqi-jobs',{}),ks=Object.keys(J);$('jobs').innerHTML=ks.length?ks.map(k=>`<div class="row" style="border-top:1px solid var(--line);padding:8px 0"><span style="flex:1 1 200px"><b>${esc(k)}</b> · ${esc(J[k].S.q.client||'—')} <span class="note">${esc(J[k].at)}</span></span><button class="ghost sm" data-act="load" data-k="${esc(k)}">Open</button><button class="ghost sm" data-act="del" data-k="${esc(k)}">Delete</button></div>`).join(''):'<p class="note">Nothing saved yet.</p>'}
+
+/* ---- events ---- */
+document.addEventListener('input',e=>{const el=e.target,p=el.dataset?.p;if(!p)return;let v=el.type==='checkbox'?el.checked:el.value;if(el.type==='number')v=v===''?'':+v;set(p,v);
+ if(p==='q.intro'&&S.q.autoIntro){S.q.autoIntro=false;const c=document.querySelector('[data-p="q.autoIntro"]');if(c)c.checked=false}
+ if(p==='inv.linked'){if(!S.inv.linked)S.inv.lines=qLines().map(l=>({...l,id:uid()}));renderInvForm();return}
+ if(p==='q.autoIntro'){renderQuoteForm();return}if(p==='biz.gst'||p.startsWith('biz.'))updateTotals();else updateTotals()});
+function fillLib(){$('libType').innerHTML=Object.keys(LIB).map(t=>`<option>${esc(t)}</option>`).join('');fillItems()}
+function fillItems(){$('libItem').innerHTML=LIB[$('libType').value].map((x,i)=>`<option value="${i}">${esc(x.length>80?x.slice(0,78)+'…':x)}</option>`).join('')}
+$('libType').addEventListener('change',fillItems);
+let armed='';
+const msg=(id,t)=>{$(id).textContent=t;setTimeout(()=>{if($(id).textContent===t)$(id).textContent=''},4000)};
+function makeInvoice(){const q=S.q,c=qCalc(),n=lsGet('pqi-invno',1000)+1;
+ if(S.inv.from&&S.inv.from!==q.no)S.inv=blankInv();
+ if(!S.inv.no){lsSet('pqi-invno',n);S.inv.no='INV-'+n}
+ Object.assign(S.inv,{linked:true,from:q.no});if(!S.inv.claims.length)S.inv.date=today()}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b)return;const A=b.dataset.act,i=+b.dataset.i,q=S.q;
+ switch(A){
+ case 'room':q.rooms[i].s=(q.rooms[i].s+1)%3;renderQuoteForm();break;
+ case 'surf':q.surfs[i].s=q.surfs[i].s?0:1;renderQuoteForm();break;
+ case 'addRoom':{const v=$('newRoom').value.trim();if(v){q.rooms.push({n:v,s:1});$('newRoom').value='';renderQuoteForm()}break}
+ case 'addSurf':{const v=$('newSurf').value.trim();if(v){q.surfs.push({n:v,s:1});$('newSurf').value='';renderQuoteForm()}break}
+ case 'addClause':{const t=$('libType').value;q.clauses.push({id:uid(),t,x:LIB[t][+$('libItem').value]});renderClauses();save();break}
+ case 'addFree':{const t=$('freeText').value;let parts=/^\s*\d+[.)]\s/m.test(t)?t.split(/\n?\s*\d+[.)]\s+/):t.split(/\n+/);parts=parts.map(x=>x.replace(/\s+/g,' ').trim()).filter(Boolean);
+  parts.forEach(x=>q.clauses.push({id:uid(),t:'Typed',x}));if(parts.length){$('freeText').value='';renderClauses();save();msg('freeMsg',parts.length+' clause'+(parts.length>1?'s':'')+' added.')}else msg('freeMsg','Type some details first.');break}
+ case 'resetTC':q.tc=TC;bindValues(document.querySelector('[data-panel=quote]'));save();msg('tcMsg','Standard terms restored.');break;
+ case 'blankClause':q.clauses.push({id:uid(),t:'Custom',x:''});renderClauses();save();break;
+ case 'up':if(i>0){[q.clauses[i-1],q.clauses[i]]=[q.clauses[i],q.clauses[i-1]];renderClauses();save()}break;
+ case 'down':if(i<q.clauses.length-1){[q.clauses[i+1],q.clauses[i]]=[q.clauses[i],q.clauses[i+1]];renderClauses();save()}break;
+ case 'delClause':q.clauses.splice(i,1);renderClauses();save();break;
+ case 'mode':q.mode=b.dataset.m;renderQuoteForm();break;
+ case 'addLine':q.lines.push(ln());renderLines();updateTotals();break;
+ case 'addExtra':q.extras.push(ln());renderLines();updateTotals();break;
+ case 'addVar':S.inv.vars.push(ln());renderInvForm();break;
+ case 'recordClaim':{const v=S.inv,k=iCalc();if(!(k.due>0)){msg('iMsg','Nothing is due on this claim.');break}
+  const label={full:'Full amount',deposit:`Deposit ${+v.pct||0}%`,progress:`Progress claim ${+v.pct||0}%`,final:'Final balance'}[v.stage];
+  v.claims.push({no:v.no||'INV',date:v.date,label,amount:Math.round(k.due*100)/100});v.paid=0;
+  const base=String(v.claims[0].no).split('/')[0];v.no=base+'/'+(v.claims.length+1);v.date=today();
+  if(v.stage==='progress'&&v.claims.length>=2)v.stage='final';if(v.stage==='deposit')v.stage='progress';
+  renderIPaper();save();msg('iMsg',`${label} recorded (${money(k.due)}). Next claim is ${v.no}.`);break}
+ case 'undoClaim':{const c=S.inv.claims.pop();if(c){S.inv.no=c.no;S.inv.date=c.date}renderInvForm();break}
+ case 'addILine':S.inv.lines.push(ln());renderInvForm();break;
+ case 'delLine':{get(b.dataset.path).splice(i,1);b.dataset.path.startsWith('inv')?renderInvForm():(renderLines(),updateTotals());break}
+ case 'stage':S.inv.stage=b.dataset.s;if(b.dataset.s==='deposit'&&(!S.inv.pct||S.inv.pct===100))S.inv.pct=50;if(b.dataset.s==='progress'&&(!S.inv.pct||S.inv.pct===100))S.inv.pct=40;if(b.dataset.s==='full'||b.dataset.s==='final')S.inv.pct=100;renderInvForm();break;
+ case 'toInvoice':makeInvoice();location.hash='#invoice';break;
+ case 'print':try{window.print()}catch{}break;
+ case 'copyQ':navigator.clipboard?.writeText(qText()).then(()=>msg('qMsg','Copied. Paste it into your email.'),()=>msg('qMsg','Copy was blocked here.'));break;
+ case 'copyI':navigator.clipboard?.writeText(iText()).then(()=>msg('iMsg','Copied.'),()=>msg('iMsg','Copy was blocked here.'));break;
+ case 'importScope':try{let raw=$('scopeIn').value.trim();if(!raw){try{raw=localStorage.getItem('pqt-scope-transfer')||''}catch{}}const d=JSON.parse(raw);if(d.kind!=='pqt-scope')throw 0;
+  Object.assign(q,{client:d.client||q.client,site:d.site||q.site,phone:d.phone||q.phone,email:d.email||q.email,mode:'lines'});
+  q.lines=d.areas.filter(a=>!a.opt).map(a=>ln(a.name,1,Math.round(a.price*100)/100));if(d.mob)q.lines.push(ln('Mobilisation, set-up and clean-up',1,Math.round(d.mob*100)/100));
+  q.extras=d.areas.filter(a=>a.opt).map(a=>ln(a.name,1,Math.round(a.price*100)/100));
+  d.areas.filter(a=>!a.opt).forEach(a=>{const n=a.name.toLowerCase();const r=q.rooms.find(r=>r.n.toLowerCase().includes(n));if(r)r.s=1;else q.rooms.push({n,s:1})});
+  d.areas.forEach(a=>{if(a.lines.length||a.notes)q.clauses.push({id:uid(),t:'From scope',x:`${a.name}${a.opt?' (optional)':''}: ${[...a.lines,a.notes].filter(Boolean).join('; ')}.`})});
+  renderQuoteForm();msg('scopeMsg','Scope brought in.')}catch{msg('scopeMsg','That code could not be read. Copy it again from the scoping toolkit.')}break;
+ case 'painterLogo':S.biz.logo='../icons/logo.svg';renderBiz();save();break;
+ case 'clearLogo':S.biz.logo='';renderBiz();save();break;
+ case 'save':{const J=lsGet('pqi-jobs',{});J[q.no||'Quote']={at:new Date().toLocaleString('en-AU',{dateStyle:'medium',timeStyle:'short'}),S:{q:S.q,inv:S.inv}};lsSet('pqi-jobs',J)?renderBiz():msg('ioMsg','This browser would not save. Use Export.');break}
+ case 'load':{const J=lsGet('pqi-jobs',{});if(J[b.dataset.k]){const d=JSON.parse(JSON.stringify(J[b.dataset.k].S));S.q={...blankQ(),...d.q};S.inv={...blankInv(),...(d.inv||{})};renderAll()}break}
+ case 'del':if(armed!==b.dataset.k){armed=b.dataset.k;b.textContent='Tap again';setTimeout(()=>{armed='';if(b.isConnected)b.textContent='Delete'},3000);break}{armed='';const J=lsGet('pqi-jobs',{});delete J[b.dataset.k];lsSet('pqi-jobs',J);renderBiz()}break;
+ case 'newJob':S.q=blankQ();S.inv=blankInv();renderAll();location.hash='#quote';break;
+ case 'sample':S.q=sampleQ();S.inv=blankInv();renderAll();location.hash='#quote';break;
+ case 'export':{const t=JSON.stringify({q:S.q,inv:S.inv});$('io').value=t;navigator.clipboard?.writeText(t).then(()=>msg('ioMsg','Copied.'),()=>msg('ioMsg','Select the text and copy it.'));break}
+ case 'import':try{const d=JSON.parse($('io').value);if(!d.q)throw 0;S.q={...blankQ(),...d.q};S.inv={...blankInv(),...(d.inv||{})};renderAll();msg('ioMsg','Imported.')}catch{msg('ioMsg','That could not be read.')}break;
+ }});
+$('logoFile').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;if(f.size>400000){$('logoMsg').textContent='Over 400 KB. Use a smaller image.';return}const r=new FileReader();r.onload=()=>{S.biz.logo=r.result;renderBiz();save()};r.readAsDataURL(f)});
+
+const VIEWS=['quote','qview','invoice','iview','biz'];
+function show(){view=VIEWS.includes(location.hash.slice(1))?location.hash.slice(1):'quote';
+ document.querySelectorAll('[data-panel]').forEach(s=>{s.hidden=s.dataset.panel!==view;s.classList.toggle('printing',s.dataset.panel===view)});
+ document.querySelectorAll('nav.tabs a').forEach(a=>a.toggleAttribute('aria-current',a.getAttribute('href')==='#'+view));
+ if(view==='quote')renderQuoteForm();if(view==='qview'){if(S.q.autoIntro)S.q.intro=autoIntro();renderQPaper()}if(view==='invoice')renderInvForm();if(view==='iview')renderIPaper();if(view==='biz')renderBiz();scrollTo(0,0)}
+addEventListener('hashchange',show);
+function renderAll(){renderQuoteForm();renderInvForm();renderBiz();show()}
+function start(d){S=d?.S||lsGet('pqi-current',null)||{biz:BIZ(),q:sampleQ(),inv:blankInv()};S.biz={...BIZ(),...S.biz};S.q={...blankQ(),...S.q};if(/^Invoicing will be issued after the job is completed/.test(S.q.terms||''))S.q.terms=blankQ().terms;if(/^50% deposit on acceptance, balance on completion\./.test(S.q.terms||''))S.q.terms=S.q.terms.replace(/^50% deposit on acceptance, balance on completion\./,'Invoicing will be issued after the job is completed, with payment due within 7 days of the invoice date.');S.inv={...blankInv(),...S.inv};fillLib();renderAll()}
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}
+</script>
+<script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('../sw.js').catch(()=>{}))</script>
+</body>
+</html>
